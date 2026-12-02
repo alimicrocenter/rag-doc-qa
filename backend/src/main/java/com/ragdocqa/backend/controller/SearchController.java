@@ -14,6 +14,9 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+
 @RestController 
 @RequestMapping("api/search")
 public class SearchController {
@@ -27,7 +30,9 @@ public class SearchController {
     @GetMapping
     public List<SearchResult> search(  
         @RequestParam @NotBlank String q,
-        @RequestParam(defaultValue="4") @Min(1) @Max(20) int topK){  
-            return searchService.search(q, topK);
+        @RequestParam(defaultValue = "4") @Min(1) @Max(20) int topK,
+        @RequestParam(required = false) @DecimalMin("0.0") @DecimalMax("1.0") Double minScore,
+        @RequestParam(required = false) Long documentId) {  
+            return searchService.search(q, topK, minScore, documentId);
         }
 }
