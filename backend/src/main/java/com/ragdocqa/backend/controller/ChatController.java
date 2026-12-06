@@ -24,6 +24,6 @@ public class ChatController {
 
     @PostMapping 
     public ChatAnswer ask(@Valid @RequestBody ChatRequest request) {  
-        return chatService.ask(request.question());
+        return chatService.ask(request.question(), request.documentId());
     }
 }
