@@ -2,6 +2,7 @@ package com.ragdocqa.backend.service;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.Builder;
@@ -15,19 +16,31 @@ import com.ragdocqa.backend.dto.SearchResult;
 
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import com.ragdocqa.backend.dto.Source;
+
 @Service 
 @Slf4j
 public class ChatService {
 
     static final String NO_ANSWER = "I dont know.";
 
-    private static final String SYSTEM_PROMPT = """
+       private static final String SYSTEM_PROMPT = """
     You answer questions about the user's documents.
-    Rules: 
-    - Use only the information in the Context. Do not use outside knowledge.
-    - If the CONTEXT does not contain the answer, replay excatly: I dont know.
+    Rules:
+    - Use only the information in the CONTEXT. Do not use outside knowledge.
+    - Each CONTEXT block starts with its number in brackets, like [1].
+    - After every sentence that uses a block, write that block's number in brackets, like [1] or [2][3].
+    - If the CONTEXT does not contain the answer, reply exactly: I dont know.
     - Keep the answer short and clear.
     """;
+
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d{1,3}(?:\\s*,\\s*\\d{1,3})*)\\]");
 
     private static final String USER_TEMPLATE = """
     CONTEXT:
@@ -69,6 +82,9 @@ public class ChatService {
 
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
+            String answer = response.getResult().getOutput().getText();
+        List<Source> sources = pickSources(answer, chunks);
+
        ChatResponseMetadata md = response.getMetadata();
         Long loadMs = millis(md.get("load-duration"));
         Long promptMs = millis(md.get("prompt-eval-duration"));
@@ -86,7 +102,8 @@ public class ChatService {
                 elapsedMs, retrievalMs, chunks.size(), promptTokens, promptMs, generatedTokens, tokensPerSecond);
 
         return new ChatAnswer(
-                response.getResult().getOutput().getText(),
+               answer,
+               sources,
                 md.getModel(),
                 chunks.size(),
                 elapsedMs, retrievalMs, loadMs,
@@ -109,7 +126,39 @@ public class ChatService {
     return value instanceof Duration d ? d.toMillis() : null;
 }
 
+private static List<Source> pickSources(String answer, List<SearchResult> chunks) {  
+    Set<Integer> cited = new HashSet<>();
+    Matcher m = CITATION.matcher(answer);
+    while (m.find()) {  
+        for(String n : m.group(1).split(",")) {  
+            int number = Integer.parseInt(n.strip());
+            if(number >=1 && number <= chunks.size()) {  
+                cited.add(number);
+            }
+        }
+    }
 
+    if(cited.isEmpty()){  
+       if(isNoAnswer(answer)){  
+            return List.of();
+        }
+        log.warn("The answer cites no context blocks, returning all {} chunks as sources", chunks.size());
+    }
+
+    List<Source> sources = new ArrayList<>();
+    for(int i = 0; i < chunks.size(); i++){  
+        int number = i + 1;
+        if(cited.isEmpty() || cited.contains(number)) {  
+            sources.add(Source.from(number, chunks.get(i)));
+        }
+    }
+    return sources;
+}
+
+private static boolean isNoAnswer(String answer) {  
+    String normalized = answer.strip().toLowerCase();
+    return normalized.equals("i dont know.") || normalized.equals("i don't know.");
+}
 }
 
 

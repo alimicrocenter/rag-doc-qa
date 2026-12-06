@@ -1,7 +1,10 @@
 package com.ragdocqa.backend.dto;
 
+import java.util.List;
+
 public record ChatAnswer(  
     String answer,
+    List<Source> sources,
     String model,
     int chunksUsed,
     long elapsedMs,
@@ -14,6 +17,6 @@ public record ChatAnswer(
 ) {
 
     public static ChatAnswer withoutModel(String answer, long elapsedMs){  
-        return new ChatAnswer(answer, null, 0, elapsedMs, elapsedMs, null, null, null, null, null);
+        return new ChatAnswer(answer, List.of(), null, 0, elapsedMs, elapsedMs, null, null, null, null, null);
     }
 }
