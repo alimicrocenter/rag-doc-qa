@@ -34,7 +34,7 @@ public class DocumentProcessor {
         this.vectorStore = vectorStore;
     }
 
-    @Async
+    @Async("documentProcessingExcutor")
     public void process(Long documentId, Path file){  
         Document doc = documentRepository.findById(documentId).orElse(null);
         if(doc == null){  
