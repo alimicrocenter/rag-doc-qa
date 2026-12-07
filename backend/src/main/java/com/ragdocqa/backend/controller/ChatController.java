@@ -26,12 +26,12 @@ public class ChatController {
 
     @PostMapping 
     public ChatAnswer ask(@Valid @RequestBody ChatRequest request) {  
-        return chatService.ask(request.question(), request.documentId());
+        return chatService.ask(request.question(), request.documentId(), request.sessionId());
     }
 
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<Object>> stream(@Valid @RequestBody ChatRequest request) {
-        return chatService.askStream(request.question(), request.documentId());
+        return chatService.askStream(request.question(), request.documentId(), request.sessionId());
     }
     
 }

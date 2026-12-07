@@ -25,6 +25,7 @@ import com.ragdocqa.backend.dto.StreamToken;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 @Slf4j
@@ -54,42 +55,49 @@ public class ChatService {
     private final ChatClient chatClient;
     private final SearchService searchService;
     private final int topK;
+    private final ChatHistoryService history;
 
-    public ChatService(ChatClient.Builder builder, SearchService searchService,
+    public ChatService(ChatClient.Builder builder, SearchService searchService, ChatHistoryService history,
             @Value("${app.chat.top-k}") int topK) {
         this.chatClient = builder.defaultSystem(SYSTEM_PROMPT).build();
         this.searchService = searchService;
+        this.history = history;
         this.topK = topK;
     }
 
-    public ChatAnswer ask(String question, Long documentId) {
+    public ChatAnswer ask(String question, Long documentId, Long sessionId) {
         long start = System.nanoTime();
 
         List<SearchResult> chunks = searchService.search(question, topK, null, documentId);
         long retrievalMs = millisSince(start);
 
+        Long sid = history.saveQuestion(sessionId, question);
+
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");
-            return ChatAnswer.withoutModel(NO_ANSWER, retrievalMs);
+            return history.saveAnswer(ChatAnswer.withoutModel(sid, NO_ANSWER, retrievalMs));
         }
 
         ChatResponse response = prompt(chunks, question).call().chatResponse();
 
         String answer = response.getResult().getOutput().getText();
-        return toAnswer(answer, chunks, response.getMetadata(), start, retrievalMs);
+        return history.saveAnswer(toAnswer(sid, answer, chunks, response.getMetadata(), start, retrievalMs));
     }
 
-    public Flux<ServerSentEvent<Object>> askStream(String question, Long documentId) {
+    public Flux<ServerSentEvent<Object>> askStream(String question, Long documentId, Long sessionId) {
         long start = System.nanoTime();
 
         List<SearchResult> chunks = searchService.search(question, topK, null, documentId);
         long retrievalMs = millisSince(start);
 
+        Long sid = history.saveQuestion(sessionId, question);
+
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");
+            ChatAnswer noAnswer = history.saveAnswer(ChatAnswer.withoutModel(sid, NO_ANSWER, retrievalMs));
             return Flux.just(
                     event("token", new StreamToken(NO_ANSWER)),
-                    event("done", ChatAnswer.withoutModel(NO_ANSWER, retrievalMs)));
+                    event("done", noAnswer));
         }
 
         StringBuilder answer = new StringBuilder();
@@ -109,8 +117,12 @@ public class ChatService {
                 })
                 .map(text -> event("token", new StreamToken(text)));
 
-        Mono<ServerSentEvent<Object>> done = Mono.fromSupplier(() -> event("done",
-                toAnswer(answer.toString(), chunks, last.get().getMetadata(), start, retrievalMs)));
+        Mono<ServerSentEvent<Object>> done = Mono.fromSupplier(() -> {
+                    ChatAnswer result = toAnswer(sid, answer.toString(), chunks,
+                            last.get().getMetadata(), start, retrievalMs);
+                    return event("done", history.saveAnswer(result));
+                })
+                .subscribeOn(Schedulers.boundedElastic());
 
         return tokens.concatWith(done)
                 .doOnCancel(() -> log.info("Client stopped the stream after {} characters", answer.length()))
@@ -131,7 +143,7 @@ public class ChatService {
                         .param("question", question));
     }
 
-    private ChatAnswer toAnswer(String answer, List<SearchResult> chunks, ChatResponseMetadata md,
+    private ChatAnswer toAnswer(Long sessionId, String answer, List<SearchResult> chunks, ChatResponseMetadata md,
             long start, long retrievalMs) {
         long elapsedMs = millisSince(start);
         List<Source> sources = pickSources(answer, chunks);
@@ -151,6 +163,7 @@ public class ChatService {
                 elapsedMs, retrievalMs, chunks.size(), promptTokens, promptMs, generatedTokens, tokensPerSecond);
 
         return new ChatAnswer(
+                sessionId,
                 answer,
                 sources,
                 md.getModel(),

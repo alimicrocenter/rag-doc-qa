@@ -13,8 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{  
     
     
-    @ExceptionHandler(DocumentNotFoundException.class)
-    public ProblemDetail handleNotFound(DocumentNotFoundException ex) {  
+    @ExceptionHandler({DocumentNotFoundException.class, ChatSessionNotFoundException.class})
+    public ProblemDetail handleNotFound(RuntimeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
