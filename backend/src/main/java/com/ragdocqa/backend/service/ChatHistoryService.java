@@ -3,6 +3,8 @@ package com.ragdocqa.backend.service;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +26,21 @@ public class ChatHistoryService {
 
     private final ChatSessionRepository sessionRepository;
     private final ChatMessageRepository messageRepository;
+    private final int historySize;
 
-    public ChatHistoryService(ChatSessionRepository sessionRepository, ChatMessageRepository messageRepository){
+    public ChatHistoryService(ChatSessionRepository sessionRepository, ChatMessageRepository messageRepository, @Value("${app.chat.history-size}") int historySize){
         this.sessionRepository = sessionRepository;
         this.messageRepository = messageRepository;
+        this.historySize = historySize;
+    }
+
+    @Transactional 
+    public List<ChatMessage> recentMessages(Long sessionId){  
+        if(sessionId == null || historySize <=0){  
+            return List.of();
+        }
+           List<ChatMessage> newestFirst = messageRepository.findBySessionIdOrderByIdDesc(sessionId, Limit.of(historySize));
+        return newestFirst.reversed();
     }
 
     // sessionId null -> start a new session titled after the question.

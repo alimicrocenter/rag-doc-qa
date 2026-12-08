@@ -10,6 +10,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.ChatResponseMetadata;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +24,8 @@ import com.ragdocqa.backend.dto.SearchResult;
 import com.ragdocqa.backend.dto.Source;
 import com.ragdocqa.backend.dto.StreamError;
 import com.ragdocqa.backend.dto.StreamToken;
+import com.ragdocqa.backend.model.ChatMessage;
+import com.ragdocqa.backend.model.MessageRole;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
@@ -41,6 +46,7 @@ public class ChatService {
     - After every sentence that uses a block, write that block's number in brackets, like [1] or [2][3].
     - If the CONTEXT does not contain the answer, reply exactly: I dont know.
     - Keep the answer short and clear.
+    - Earlier messages are the conversation so far. Use them to understand what the question refers to, but take facts only from the CONTEXT.
     """;
 
     private static final Pattern CITATION = Pattern.compile("\\[(\\d{1,3}(?:\\s*,\\s*\\d{1,3})*)\\]");
@@ -51,6 +57,8 @@ public class ChatService {
 
     QUESTION: {question}
     """;
+
+    private static final Pattern OLD_CITATION = Pattern.compile("\\s*" + CITATION.pattern());
 
     private final ChatClient chatClient;
     private final SearchService searchService;
@@ -69,16 +77,16 @@ public class ChatService {
         long start = System.nanoTime();
 
         List<SearchResult> chunks = searchService.search(question, topK, null, documentId);
-        long retrievalMs = millisSince(start);
-
         Long sid = history.saveQuestion(sessionId, question);
+        long retrievalMs = millisSince(start);
+        List<Message> pastMessages = toPromptMessages(history.recentMessages(sessionId));
 
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");
             return history.saveAnswer(ChatAnswer.withoutModel(sid, NO_ANSWER, retrievalMs));
         }
 
-        ChatResponse response = prompt(chunks, question).call().chatResponse();
+        ChatResponse response = prompt(chunks, pastMessages,question).call().chatResponse();
 
         String answer = response.getResult().getOutput().getText();
         return history.saveAnswer(toAnswer(sid, answer, chunks, response.getMetadata(), start, retrievalMs));
@@ -88,9 +96,10 @@ public class ChatService {
         long start = System.nanoTime();
 
         List<SearchResult> chunks = searchService.search(question, topK, null, documentId);
-        long retrievalMs = millisSince(start);
-
         Long sid = history.saveQuestion(sessionId, question);
+        long retrievalMs = millisSince(start);
+        List<Message> pastMessages = toPromptMessages(history.recentMessages(sessionId));
+
 
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");
@@ -103,7 +112,7 @@ public class ChatService {
         StringBuilder answer = new StringBuilder();
         AtomicReference<ChatResponse> last = new AtomicReference<>();
 
-        Flux<ServerSentEvent<Object>> tokens = prompt(chunks, question)
+        Flux<ServerSentEvent<Object>> tokens = prompt(chunks, pastMessages, question)
                 .stream()
                 .chatResponse()
                 .doOnNext(last::set)
@@ -133,14 +142,13 @@ public class ChatService {
                 });
     }
 
-    private ChatClient.ChatClientRequestSpec prompt(List<SearchResult> chunks, String question) {
+    private ChatClient.ChatClientRequestSpec prompt(List<SearchResult> chunks, List<Message> pastMessages, String question) {
         String context = buildContext(chunks);
         log.debug("Context sent to the model:\n{}", context);
-
+        log.info("Sending {} earlier messages with the question", pastMessages.size());
         return chatClient.prompt()
-                .user(u -> u.text(USER_TEMPLATE)
-                        .param("context", context)
-                        .param("question", question));
+                .messages(pastMessages)
+                .user(u -> u.text(USER_TEMPLATE));
     }
 
     private ChatAnswer toAnswer(Long sessionId, String answer, List<SearchResult> chunks, ChatResponseMetadata md,
@@ -235,5 +243,19 @@ public class ChatService {
     private static boolean isNoAnswer(String answer) {
         String normalized = answer.strip().toLowerCase();
         return normalized.equals("i dont know.") || normalized.equals("i don't know.");
+    }
+
+    private static List<Message> toPromptMessages(List<ChatMessage> saved) {  
+        List<Message> messages = new ArrayList<>();
+        for(ChatMessage m : saved) {  
+            if(m.getRole() == MessageRole.USER) {  
+                messages.add(new UserMessage(m.getContent()));
+            }
+            else{  
+                String withoutCitation = OLD_CITATION.matcher(m.getContent()).replaceAll("");
+                messages.add(new AssistantMessage(withoutCitation));
+            }
+        }
+        return messages;
     }
 }
