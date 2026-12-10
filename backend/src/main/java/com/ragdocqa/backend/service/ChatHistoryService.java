@@ -34,8 +34,8 @@ public class ChatHistoryService {
         this.historySize = historySize;
     }
 
-    @Transactional 
-    public List<ChatMessage> recentMessages(Long sessionId){  
+    @Transactional(readOnly = true)
+    public List<ChatMessage> recentMessages(Long sessionId){
         if(sessionId == null || historySize <=0){  
             return List.of();
         }
