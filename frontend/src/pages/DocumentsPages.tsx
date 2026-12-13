@@ -3,6 +3,13 @@ import { getErrorMessage } from '../api/client'
 import { listDocuments } from '../api/documents'
 import type { DocumentResponse } from '../api/types'
 import DocumentsTable from '../components/DocumentsTable'
+import UploadPanel from '../components/UploadPanel'
+
+const POLL_INTERVAL_MS = 2000
+
+function isInProgress(doc: DocumentResponse): boolean {  
+  return doc.status === 'UPLOADED' || doc.status === 'PROCESSING'
+}
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState<DocumentResponse[] | null>(null)
@@ -12,19 +19,35 @@ export default function DocumentsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    let timer: number | undefined
 
+    function load(){
     listDocuments(controller.signal)
       .then((docs) => {
         setDocuments(docs)
         setError(null)
+
+        if(docs.some(isInProgress)) {  
+          timer = window.setTimeout(load, POLL_INTERVAL_MS)
+        }
       })
       .catch((err) => {
         if (!controller.signal.aborted) setError(getErrorMessage(err))
       })
+  }
+
+  load()
 
     // Runs when the page unmounts and before each reload: cancel the request if it's still going
-    return () => controller.abort()
+    return () => { 
+      controller.abort()  
+      clearTimeout(timer)
+    }
   }, [reloadKey])
+
+  function reload() {  
+    setReloadKey((key) => key + 1)
+  }
 
   return (
     <>
@@ -35,12 +58,14 @@ export default function DocumentsPage() {
         </div>
         <button
           type="button"
-          onClick={() => setReloadKey((key) => key + 1)}
+          onClick={reload}
           className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           Refresh
         </button>
       </div>
+
+      <UploadPanel onUploaded={reload} />
 
       {error && (
         <p role="alert" className="mt-6 rounded-md bg-red-50 p-3 text-sm text-red-700">
