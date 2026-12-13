@@ -1,5 +1,5 @@
 
-interface ViteTypeOption {  
+interface ViteTypeOptions {  
     strictImportMetaEnv: unknown
 }
 

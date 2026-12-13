@@ -10,7 +10,7 @@ export const router = createBrowserRouter([
         path: '/',
         element: <Layout />,
         children: [  
-            {index: true, element: <Navigate to="/document" replace></Navigate>},
+            {index: true, element: <Navigate to="/documents" replace></Navigate>},
             {path: 'documents', element: <DocumentsPage/>},
             {path: 'chat', element: <ChatPage />},
             {path: '*', element: <NotFoundPage />},
