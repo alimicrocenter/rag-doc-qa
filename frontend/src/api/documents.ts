@@ -29,3 +29,11 @@ const response = await api.post<DocumentResponse>('/api/documents', form, {
 })
 return response.data
 }
+
+export function isInProgress(doc: DocumentResponse): boolean {  
+  return doc.status === "UPLOADED" || doc.status === "PROCESSING"
+}
+
+export async function deleteDocument(id: number): Promise<void> {  
+  await api.delete(`/api/documents/${id}`)
+}

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -32,7 +33,7 @@ public class DocumentService {
 
     private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
-    private static final List<DocumentStatus> IN_PROGRESS = List.of(DocumentStatus.UPLOADED, DocumentStatus.PROCESSION);
+    private static final List<DocumentStatus> IN_PROGRESS = List.of(DocumentStatus.UPLOADED, DocumentStatus.PROCESSING);
 
     private final DocumentRepository documentRepository;
     private final Path uploadDir;
@@ -89,7 +90,7 @@ public class DocumentService {
             documentRepository.delete(doc);
         });
 
-        Path file = filePath(id);
+       Path file = filePath(id);
         try {
             Files.deleteIfExists(file);
             log.info("Document {} deleted with its chunks and file", id);
@@ -115,7 +116,11 @@ public class DocumentService {
     }
 
     private Path filePath(Document doc) {
-        return uploadDir.resolve(doc.getId() + ".pdf");
+        return filePath(doc.getId());
+    }
+
+    private Path filePath(Long documentId) {
+        return uploadDir.resolve(documentId + ".pdf");
     }
 
     private boolean isPdf(MultipartFile file) throws IOException {

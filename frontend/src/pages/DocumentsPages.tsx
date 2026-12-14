@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../api/client'
-import { listDocuments } from '../api/documents'
+import { deleteDocument, listDocuments } from '../api/documents'
 import type { DocumentResponse } from '../api/types'
 import DocumentsTable from '../components/DocumentsTable'
 import UploadPanel from '../components/UploadPanel'
@@ -16,6 +16,9 @@ export default function DocumentsPage() {
   const [error, setError] = useState<string | null>(null)
   // Changing this number re-runs the effect below, which loads the list again
   const [reloadKey, setReloadKey] = useState(0)
+
+  const [deletingIds, setDeletingIds] = useState<ReadonlySet<number>>(new Set())
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -49,6 +52,32 @@ export default function DocumentsPage() {
     setReloadKey((key) => key + 1)
   }
 
+  async function handleDelete(doc: DocumentResponse) {  
+    if(window.confirm(`Delete "${doc.filename}"?\n\nIts file and chunks are removed too. This can't be undone`)){  
+      return 
+    }
+
+    setDeleteError(null)
+    setDeletingIds((current) => new Set(current).add(doc.id))
+    try{
+      await deleteDocument(doc.id)
+
+      setDocuments((current) => current?.filter((d) => d.id !== doc.id) ?? null)
+    }
+    catch(err){
+      setDeleteError(`Could not delete "${doc.filename}": ${getErrorMessage(err)}`)
+    } finally {  
+      setDeletingIds((current) => { 
+        const next = new Set(current)
+        next.delete(doc.id)
+        return next 
+      })
+
+      reload()
+    }
+    
+  }
+
   return (
     <>
       <div className="flex items-start justify-between gap-4">
@@ -73,6 +102,19 @@ export default function DocumentsPage() {
         </p>
       )}
 
+      {deleteError && (
+        <div role="alert" className="mt-6 flex items-start justify-between gap-4 rounded-md bg-red-50 p-3 text-sm text-red-700">
+          <p>{deleteError}</p>
+          <button
+            type="button"
+            onClick={() => setDeleteError(null)}
+            className="shrink-0 cursor-pointer font-medium hover:text-red-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {documents === null && !error && (
         <p role="status" className="mt-6 text-sm text-gray-500">
           Loading documents…
@@ -86,7 +128,10 @@ export default function DocumentsPage() {
         </div>
       )}
 
-      {documents && documents.length > 0 && <DocumentsTable documents={documents} />}
+      {documents && documents.length > 0 && (
+        <DocumentsTable documents={documents} deletingIds={deletingIds} onDelete={handleDelete} />
+      )} 
+      
     </>
   )
 }

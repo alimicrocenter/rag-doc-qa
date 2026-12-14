@@ -1,12 +1,15 @@
+import { isInProgress } from '../api/documents'
 import type { DocumentResponse } from '../api/types'
 import { formatDateTime } from '../utils/format'
 import StatusBadge from './StatusBadge'
 
 type DocumentsTableProps = {
   documents: DocumentResponse[]
+  deletingIds: ReadonlySet<number>
+  onDelete: (doc: DocumentResponse) => void
 }
 
-export default function DocumentsTable({ documents }: DocumentsTableProps) {
+export default function DocumentsTable({ documents, deletingIds, onDelete }: DocumentsTableProps) {
   return (
     <div className="mt-6 overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table className="w-full text-left text-sm">
@@ -16,10 +19,17 @@ export default function DocumentsTable({ documents }: DocumentsTableProps) {
             <th scope="col" className="px-4 py-3 font-medium">Status</th>
             <th scope="col" className="px-4 py-3 text-right font-medium">Pages</th>
             <th scope="col" className="px-4 py-3 font-medium">Uploaded</th>
+            <th scope="col" className='px-4 py-3'>
+              <span className='sr-only'>Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {documents.map((doc) => (
+          {documents.map((doc) => {
+            const deleting = deletingIds.has(doc.id)
+            const busy = isInProgress(doc)
+
+            return(
             <tr key={doc.id} className="align-top hover:bg-gray-50">
               <td className="px-4 py-3">
                 <div className="max-w-xs">
@@ -40,8 +50,22 @@ export default function DocumentsTable({ documents }: DocumentsTableProps) {
               <td className="whitespace-nowrap px-4 py-3 text-gray-500">
                 <time dateTime={doc.uploadedAt}>{formatDateTime(doc.uploadedAt)}</time>
               </td>
+              <td className='px-4 py-2 text-right'>
+                <button 
+                type='button'
+                onClick={() => onDelete(doc)}
+                disabled={busy || deleting}
+                title={busy ? 'You can delete it once processing has finished' : undefined}
+                className='cursor-pointer rounded-md px-2 text-sm font-medium text-red-700 hover:bg-red-50 
+                disabled: cursor-not-allowed disabled: bg-transparent disabled: text=gray-400'                
+                >
+                  {deleting ? 'deleting...' : 'Delete'}
+                  <span className='sr-only'> {doc.filename} </span>
+                </button>
+              </td>
             </tr>
-          ))}
+            )
+})}
         </tbody>
       </table>
     </div>
