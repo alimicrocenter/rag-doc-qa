@@ -57,7 +57,7 @@ export default function DocumentsTable({ documents, deletingIds, onDelete }: Doc
                 disabled={busy || deleting}
                 title={busy ? 'You can delete it once processing has finished' : undefined}
                 className='cursor-pointer rounded-md px-2 text-sm font-medium text-red-700 hover:bg-red-50 
-                disabled: cursor-not-allowed disabled: bg-transparent disabled: text=gray-400'                
+                disabled:cursor-not-allowed disabled:bg-transparent disabled:text=gray-400'                
                 >
                   {deleting ? 'deleting...' : 'Delete'}
                   <span className='sr-only'> {doc.filename} </span>

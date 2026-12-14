@@ -53,7 +53,7 @@ export default function DocumentsPage() {
   }
 
   async function handleDelete(doc: DocumentResponse) {  
-    if(window.confirm(`Delete "${doc.filename}"?\n\nIts file and chunks are removed too. This can't be undone`)){  
+    if(!window.confirm(`Delete "${doc.filename}"?\n\nIts file and chunks are removed too. This can't be undone`)){  
       return 
     }
 

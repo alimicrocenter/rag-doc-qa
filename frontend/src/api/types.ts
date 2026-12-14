@@ -12,3 +12,10 @@ export type DocumentResponse = {
     errorMessage: string | null
 
 }
+
+export type MessageRole = "USER" | "ASSISTANT"
+
+export type ChatMessage = {  
+    role: MessageRole
+    content: string
+}
