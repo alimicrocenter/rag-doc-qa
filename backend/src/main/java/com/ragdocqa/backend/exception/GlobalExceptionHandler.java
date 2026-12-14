@@ -31,4 +31,9 @@ public ProblemDetail handleUnexpected(Exception ex) {
             "Something went wrong. Please try again later.");
 }
 
+@ExceptionHandler(DocumentInProgressException.class)
+public ProblemDetail handleInProgress(DocumentInProgressException ex) {  
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+}
+
 }
