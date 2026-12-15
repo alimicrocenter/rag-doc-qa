@@ -11,7 +11,7 @@ type DocumentsTableProps = {
 
 export default function DocumentsTable({ documents, deletingIds, onDelete }: DocumentsTableProps) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-lg border border-gray-200 bg-white">
+    <div className="relative mt-6 overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
           <tr>
@@ -56,10 +56,10 @@ export default function DocumentsTable({ documents, deletingIds, onDelete }: Doc
                 onClick={() => onDelete(doc)}
                 disabled={busy || deleting}
                 title={busy ? 'You can delete it once processing has finished' : undefined}
-                className='cursor-pointer rounded-md px-2 text-sm font-medium text-red-700 hover:bg-red-50 
-                disabled:cursor-not-allowed disabled:bg-transparent disabled:text=gray-400'                
+                className='cursor-pointer rounded-md px-2 py-1 text-sm font-medium text-red-700 hover:bg-red-50 
+                disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-400'                
                 >
-                  {deleting ? 'deleting...' : 'Delete'}
+                  {deleting ? 'Deleting...' : 'Delete'}
                   <span className='sr-only'> {doc.filename} </span>
                 </button>
               </td>

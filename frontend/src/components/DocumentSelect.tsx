@@ -30,7 +30,7 @@ export default function DocumentSelect({value, onChange}: DocumentSelectProps){
             <label className="flex items-center gap-2 text-gray-600">
                 Ask about
                 <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} 
-                className="max-w-64 rounded-md border border-gray-300 bg-white px-2 py1.5 text-gray-500">
+                className="max-w-64 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-gray-500">
                     <option value="">All documents</option>
                     {documents.map((doc) => (  
                         <option key={doc.id} value={doc.id}>

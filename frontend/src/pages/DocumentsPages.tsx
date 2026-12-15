@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '../api/client'
-import { deleteDocument, listDocuments } from '../api/documents'
+import { deleteDocument, isInProgress, listDocuments } from '../api/documents'
 import type { DocumentResponse } from '../api/types'
 import DocumentsTable from '../components/DocumentsTable'
 import UploadPanel from '../components/UploadPanel'
 
 const POLL_INTERVAL_MS = 2000
-
-function isInProgress(doc: DocumentResponse): boolean {  
-  return doc.status === 'UPLOADED' || doc.status === 'PROCESSING'
-}
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState<DocumentResponse[] | null>(null)
@@ -53,7 +49,7 @@ export default function DocumentsPage() {
   }
 
   async function handleDelete(doc: DocumentResponse) {  
-    if(!window.confirm(`Delete "${doc.filename}"?\n\nIts file and chunks are removed too. This can't be undone`)){  
+    if(!window.confirm(`Delete "${doc.filename}"?\n\nIts file and chunks are removed too. This can't be undone.`)){  
       return 
     }
 

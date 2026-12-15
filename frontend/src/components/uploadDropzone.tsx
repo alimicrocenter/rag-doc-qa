@@ -40,8 +40,7 @@ export default function UploadDropzone({ onFiles }: UploadDropzoneProps) {
         'mt-6 flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed px-6 py-10 text-center transition-colors '
         +
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal-600 '
-        +
-        (dragging ? 'border-teal-500 bg-teal-50' : 'border-gray-300 bg-white hover: border-gray-400')
+        + (dragging ? 'border-teal-500 bg-teal-50' : 'border-gray-300 bg-white hover:border-gray-400')
     }
     >
         <input 
