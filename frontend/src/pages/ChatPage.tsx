@@ -3,8 +3,19 @@ import type { ChatMessage } from '../api/types'
 import ChatInput from '../components/ChatInput'
 import DocumentSelect from '../components/DocumentSelect'
 import MessageList from '../components/MessageList'
-import { askQuestion } from '../api/chat'
+import { streamQuestion } from '../api/chat'
 import { getErrorMessage } from '../api/client'
+
+
+// Adds one streamed piece to the answer. The first piece starts a new ASSISTANT message.
+// Copy, never mutate: in dev, StrictMode runs updaters twice, so a mutation would add each piece twice.
+function appendToken(messages: ChatMessage[], text: string): ChatMessage[] {
+  const last = messages.at(-1)
+  if (last?.role === 'ASSISTANT') {
+    return [...messages.slice(0, -1), { ...last, content: last.content + text }]
+  }
+  return [...messages, { role: 'ASSISTANT', content: text }]
+}
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -20,9 +31,10 @@ export default function ChatPage() {
     setWaiting(true)
     setError(null)
     try{
-      const reply = await askQuestion({question, documentId, sessionId})
+      const reply = await streamQuestion({question, documentId, sessionId}, (text) => 
+      setMessages((current) => appendToken(current, text)),
+    )
       setSessionId(reply.sessionId)
-      setMessages((current) => [...current, { role: 'ASSISTANT', content: reply.answer}])
     }
     catch(err){
       setError(getErrorMessage(err))
