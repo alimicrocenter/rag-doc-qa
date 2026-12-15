@@ -5,16 +5,17 @@ const MAX_QUESTION_LENGTH = 2000
 
 type ChatInputProps = {  
     onSend: (question: string) => void 
+    waiting: boolean
 }
 
-export default function ChatInput({ onSend }: ChatInputProps) {  
+export default function ChatInput({ onSend, waiting }: ChatInputProps) {  
     const [text, setText] = useState('')
     const question = text.trim()
 
     return (  
         <form onSubmit={(e) => {  
             e.preventDefault()
-            if(!question) return
+            if(!question || waiting) return
             onSend(question)
             setText('')
         }}
@@ -31,7 +32,7 @@ export default function ChatInput({ onSend }: ChatInputProps) {
             placeholder="Ask a question ... (Shift+Enter for new line)"
             aria-label="Your question"
            className="max-h-40 flex-1 resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm field-sizing-content focus:outline-2 focus:-outline-offset-1 focus:outline-teal-600"></textarea>
-           <button type="submit" disabled={!question} className="cursor-pointer rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-gray-300">Send</button>
+           <button type="submit" disabled={!question || waiting} className="cursor-pointer rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-gray-300">Send</button>
         </form>
     )
 }

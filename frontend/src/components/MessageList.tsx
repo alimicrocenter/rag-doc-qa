@@ -3,16 +3,17 @@ import type { ChatMessage } from '../api/types'
 
 type MessageListProps = {
   messages: ChatMessage[]
+  waiting: boolean
 }
 
-export default function MessageList({ messages }: MessageListProps) {
+export default function MessageList({ messages, waiting }: MessageListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
   // Keep the newest message in view
   useEffect(() => {
     const list = listRef.current
     if (list) list.scrollTop = list.scrollHeight
-  }, [messages])
+  }, [messages, waiting])
 
   return (
     <div
@@ -36,6 +37,10 @@ export default function MessageList({ messages }: MessageListProps) {
           {message.content}
         </p>
       ))}
+
+      {waiting && (  
+        <p className='w-fit rounded-2xl bg-gray-100 px-4 py-2 text-sm text-gray-600 motion-safe: animate-pulse'>Thinking...</p>
+      )}
     </div>
   )
 }

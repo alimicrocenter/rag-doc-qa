@@ -19,3 +19,14 @@ export type ChatMessage = {
     role: MessageRole
     content: string
 }
+
+export type ChatRequest = {  
+    question: string
+    documentId: number | null
+    sessionId: number | null
+}
+
+export type ChatAnswer = {  
+    sessionId: number
+    answer: string 
+}

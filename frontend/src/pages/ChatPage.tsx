@@ -3,15 +3,33 @@ import type { ChatMessage } from '../api/types'
 import ChatInput from '../components/ChatInput'
 import DocumentSelect from '../components/DocumentSelect'
 import MessageList from '../components/MessageList'
+import { askQuestion } from '../api/chat'
+import { getErrorMessage } from '../api/client'
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   // null = search all documents, the same meaning the backend gives a missing documentId
   const [documentId, setDocumentId] = useState<number | null>(null)
+  const [sessionId, setSessionId] = useState<number | null>(null)
+  const [waiting, setWaiting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  function handleSend(question: string) {
+  async function handleSend(question: string) {
     // Day 36 sends { question, documentId, sessionId } to POST /api/chat and adds the answer
     setMessages((current) => [...current, { role: 'USER', content: question }])
+    setWaiting(true)
+    setError(null)
+    try{
+      const reply = await askQuestion({question, documentId, sessionId})
+      setSessionId(reply.sessionId)
+      setMessages((current) => [...current, { role: 'ASSISTANT', content: reply.answer}])
+    }
+    catch(err){
+      setError(getErrorMessage(err))
+    }
+    finally{
+      setWaiting(false)
+    }
   }
 
   return (
@@ -24,8 +42,15 @@ export default function ChatPage() {
         <DocumentSelect value={documentId} onChange={setDocumentId} />
       </div>
 
-      <MessageList messages={messages} />
-      <ChatInput onSend={handleSend} />
+      <MessageList messages={messages} waiting={waiting}></MessageList>
+
+      {error && (  
+        <p role="alert" className='mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700'>
+          {error}
+        </p>
+      )}
+
+      <ChatInput onSend={handleSend} waiting={waiting}></ChatInput>
     </div>
   )
 }
