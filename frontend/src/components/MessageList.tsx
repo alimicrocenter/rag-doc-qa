@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ChatMessage } from '../api/types'
 import MarkdownAnswer from './MarkdownAnswer'
+import SourceList from './SourceList'
 
 type MessageListProps = {
   messages: ChatMessage[]
@@ -35,16 +36,16 @@ export default function MessageList({ messages, waiting }: MessageListProps) {
           <p
           key={i}
           className=
-            'ml-auto w-fit max-w-[75%] whitespaces-pre-wrap wrap-break-word rounded-2xl bg-teal-600 px-4 py-2 text-sm text-white'             
+            'ml-auto w-fit max-w-[75%] whitespace-pre-wrap wrap-break-word rounded-2xl bg-teal-600 px-4 py-2 text-sm text-white'             
         >
           {message.content}
         </p>
-        ) : (  
-          <div 
-          key={i}
-          className='prose prose-sm w-fit max-w-[75%] overflow-x-auto wrap-break-word rounded-2xl bg-gray-100 px-4 py-2 marker:text-gray-500'
-          >
-            <MarkdownAnswer text={message.content}></MarkdownAnswer>
+               ) : (
+          <div key={i}>
+            <div className="prose prose-sm w-fit max-w-[75%] overflow-x-auto wrap-break-word rounded-2xl bg-gray-100 px-4 py-2 marker:text-gray-500">
+              <MarkdownAnswer text={message.content} />
+            </div>
+            <SourceList sources={message.sources} />
           </div>
       ),
     )}

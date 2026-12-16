@@ -1,5 +1,6 @@
 
 
+
 export type DocumentStatus = 'UPLOADED' | 'PROCESSING' | 'READY' | 'FAILED'
 
 
@@ -18,6 +19,7 @@ export type MessageRole = "USER" | "ASSISTANT"
 export type ChatMessage = {  
     role: MessageRole
     content: string
+    sources?: Source[]
 }
 
 export type ChatRequest = {  
@@ -29,4 +31,12 @@ export type ChatRequest = {
 export type ChatAnswer = {  
     sessionId: number
     answer: string 
+    sources: Source[]
+}
+
+export type Source = {  
+    number: number
+    filename: string 
+    page: number 
+    text: string 
 }
