@@ -7,6 +7,26 @@ import { streamQuestion } from '../api/chat'
 import { getErrorMessage } from '../api/client'
 
 
+// TEMPORARY Day 38 test: delete before committing
+const TEST = `To descale the machine [1]:
+
+1. Mix **500 ml** of water with descaling liquid [1].
+2. Hold the power and steam buttons for 3 seconds [1][2].
+
+* **Support:** support@kaffeewerk.example [2]
+* Use 90~96 °C water, 2~3 times a day. ~~old~~ new
+
+| Region | Q3 |
+| --- | ---: |
+| Europe | 1,450 |
+
+If the light stays orange:
+5. Hold the steam button for 5 seconds [2].
+
+![logo](https://example.com/logo.png)
+
+<b>raw html</b> and [click me](javascript:alert(1))`
+
 // Adds one streamed piece to the answer. The first piece starts a new ASSISTANT message.
 // Copy, never mutate: in dev, StrictMode runs updaters twice, so a mutation would add each piece twice.
 function appendToken(messages: ChatMessage[], text: string): ChatMessage[] {
@@ -18,7 +38,7 @@ function appendToken(messages: ChatMessage[], text: string): ChatMessage[] {
 }
 
 export default function ChatPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [messages, setMessages] = useState<ChatMessage[]>([{role: 'ASSISTANT', content:TEST}])
   // null = search all documents, the same meaning the backend gives a missing documentId
   const [documentId, setDocumentId] = useState<number | null>(null)
   const [sessionId, setSessionId] = useState<number | null>(null)
@@ -26,7 +46,6 @@ export default function ChatPage() {
   const [error, setError] = useState<string | null>(null)
 
   async function handleSend(question: string) {
-    // Day 36 sends { question, documentId, sessionId } to POST /api/chat and adds the answer
     setMessages((current) => [...current, { role: 'USER', content: question }])
     setWaiting(true)
     setError(null)

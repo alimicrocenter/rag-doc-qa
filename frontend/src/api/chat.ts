@@ -1,4 +1,4 @@
-import { api, API_URL } from "./client";
+import { API_URL } from "./client";
 import type { ChatAnswer, ChatRequest } from "./types";
 
 
@@ -18,7 +18,7 @@ export async function streamQuestion(
 
     if(!response.ok || !response.body) {  
         const problem = await response.json().catch(() => null)
-        throw new Error(problem?.details ?? problem?.title ?? `Request failed with status ${response.status}`)
+        throw new Error(problem?.detail ?? problem?.title ?? `Request failed with status ${response.status}`)
     }
 
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()

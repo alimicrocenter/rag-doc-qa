@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { ChatMessage } from '../api/types'
+import MarkdownAnswer from './MarkdownAnswer'
 
 type MessageListProps = {
   messages: ChatMessage[]
@@ -28,21 +29,28 @@ export default function MessageList({ messages, waiting }: MessageListProps) {
       {messages.length === 0 && (
         <p className="py-12 text-center text-sm text-gray-500">Ask a question about your documents to start.</p>
       )}
-      {messages.map((message, i) => (
-        // Index keys are fine: messages are only ever added at the end
-        <p
+      {messages.map((message, i) => 
+
+        message.role === 'USER' ? (  
+          <p
           key={i}
-          className={
-            'w-fit max-w-[75%] whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 text-sm ' +
-            (message.role === 'USER' ? 'ml-auto bg-teal-600 text-white' : 'bg-gray-100 text-gray-900')
-          }
+          className=
+            'ml-auto w-fit max-w-[75%] whitespaces-pre-wrap wrap-break-word rounded-2xl bg-teal-600 px-4 py-2 text-sm text-white'             
         >
           {message.content}
         </p>
-      ))}
+        ) : (  
+          <div 
+          key={i}
+          className='prose prose-sm w-fit max-w-[75%] overflow-x-auto wrap-break-word rounded-2xl bg-gray-100 px-4 py-2 marker:text-gray-500'
+          >
+            <MarkdownAnswer text={message.content}></MarkdownAnswer>
+          </div>
+      ),
+    )}
 
       {thinking && (  
-        <p className='w-fit rounded-2xl bg-gray-100 px-4 py-2 text-sm text-gray-600 motion-safe: animate-pulse'>Thinking...</p>
+        <p className='w-fit rounded-2xl bg-gray-100 px-4 py-2 text-sm text-gray-600 motion-safe:animate-pulse'>Thinking...</p>
       )}
     </div>
   )
