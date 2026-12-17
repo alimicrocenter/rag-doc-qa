@@ -1,7 +1,18 @@
-import { API_URL } from "./client";
-import type { ChatAnswer, ChatRequest } from "./types";
+import { api, API_URL } from "./client";
+import type { ChatAnswer, ChatMessage, ChatRequest, ChatSessionResponse } from "./types";
 
 
+
+export async function listSessions(signal?: AbortSignal): Promise<ChatSessionResponse[]> {  
+    const response = await api.get<ChatSessionResponse[]>('/api/chat/sessions', {signal})
+    return response.data
+}
+
+
+export async function getMessages(sessionId: number): Promise<ChatMessage[]> {  
+    const response = await api.get<ChatMessage[]>(`/api/chat/sessions/${sessionId}/messages`)
+    return response.data
+}
 
 
 export async function streamQuestion(  

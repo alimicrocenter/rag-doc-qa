@@ -9,5 +9,6 @@ import com.ragdocqa.backend.model.ChatMessage;
 
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long>{
     List<ChatMessage> findBySessionIdOrderByIdDesc(Long sessionId, Limit limit);
-    
+
+    List<ChatMessage> findBySessionIdOrderByIdAsc(Long sessionId);
 }

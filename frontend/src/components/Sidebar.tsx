@@ -12,7 +12,7 @@ export default function Sidebar() {
     return (  
         <aside className="flex w-60 shrink-0 flex-col border-r border-gray-200 bg-white">
             <div className="px-5 py-5 text-lg font-semibold">RAG DOC Q&amp;A</div>
-            <nav className="flex flex-col gap-1 px-3">
+            <nav aria-label="Main" className="flex flex-col gap-1 px-3">
                 {links.map((link) => (  
                     <NavLink 
                     key={link.to}

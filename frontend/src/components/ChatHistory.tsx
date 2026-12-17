@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react"
+import type { ChatSessionResponse } from "../api/types"
+import { listSessions } from "../api/chat"
+import { getErrorMessage } from "../api/client"
+import { formatDateTime } from "../utils/format"
+
+
+type ChatHistoryProps = {  
+    activeId: number | null 
+    reloadKey: number 
+    disabled: boolean 
+    onOpen: (sessionId: number) => void 
+    onNew: () => void 
+}
+
+export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNew }: ChatHistoryProps) {  
+    const [sessions, setSessions] = useState<ChatSessionResponse[] | null>(null)
+    const [error, setError] = useState<String | null>(null) 
+
+    useEffect(() => {  
+        const controller = new AbortController()
+        listSessions(controller.signal)
+        .then((list) => {  
+            setSessions(list)
+            setError(null)
+        })
+        .catch((err) => {  
+            if(!controller.signal.aborted) setError(getErrorMessage(err))
+        })
+    return () => controller.abort()
+    }, [reloadKey])
+
+    return (  
+        <nav aria-label="Chat HIstory" className="flex w-56 shrink-0 flex-col">
+            <button  
+            type="button"
+            onClick={() => {  
+                if(!disabled) onNew() 
+            }}
+        aria-disabled={disabled}
+        className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            >
+            New Chat 
+            </button>
+
+            {error && (  
+                <p role="alert" className="mt-3 text-xs text-red-700">  
+                {error}
+                </p>
+            )}
+            {sessions?.length === 0 && <p className="mt-3 text-sm text-gray-500">No Chats yet.</p>}
+
+            <u className="mt-3 flex-1 space-y-1 overflow-y-auto">
+                {sessions?.map((session) => {  
+                    const active = session.id === activeId 
+                    return (  
+                        <li key={session.id}>
+                            <button
+                            type="button"
+                            onClick={() => {  
+                                if(!disabled) onOpen(session.id)
+                            }}
+                        aria-disabled={disabled}
+                        aria-current={active}
+                         className={
+                  'w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ' +
+                  (active ? 'bg-teal-50 text-teal-700' : 'text-gray-700 hover:bg-gray-100')
+                }
+                >
+                <span className="block truncate" title={session.title}>
+                    {session.title}
+                </span>
+                <time dateTime={session.updatedAt} className="block text-xs text-gray-600">
+                    {formatDateTime(session.updatedAt)}
+                </time>
+                </button>
+                        </li>
+                    )
+                })}
+            </u>
+        </nav>
+    )
+}

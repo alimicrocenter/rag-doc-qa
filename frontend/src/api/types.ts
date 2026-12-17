@@ -40,3 +40,9 @@ export type Source = {
     page: number 
     text: string 
 }
+
+export type ChatSessionResponse = {  
+    id: number 
+    title: string 
+    updatedAt: string 
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ChatMessage } from '../api/types'
 import MarkdownAnswer from './MarkdownAnswer'
 import SourceList from './SourceList'
@@ -14,7 +14,7 @@ export default function MessageList({ messages, waiting }: MessageListProps) {
   const thinking = waiting && messages.at(-1)?.role === 'USER'
 
   // Keep the newest message in view
-  useEffect(() => {
+  useLayoutEffect(() => {
     const list = listRef.current
     if (list) list.scrollTop = list.scrollHeight
   }, [messages, waiting])
@@ -27,7 +27,7 @@ export default function MessageList({ messages, waiting }: MessageListProps) {
       aria-busy={waiting}
       className="mt-6 flex-1 space-y-3 overflow-y-auto rounded-lg border border-gray-200 bg-white p-4"
     >
-      {messages.length === 0 && (
+      {messages.length === 0 && !waiting && (
         <p className="py-12 text-center text-sm text-gray-500">Ask a question about your documents to start.</p>
       )}
       {messages.map((message, i) => 

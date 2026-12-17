@@ -3,8 +3,9 @@ import type { ChatMessage, Source } from '../api/types'
 import ChatInput from '../components/ChatInput'
 import DocumentSelect from '../components/DocumentSelect'
 import MessageList from '../components/MessageList'
-import { streamQuestion } from '../api/chat'
+import { getMessages, streamQuestion } from '../api/chat'
 import { getErrorMessage } from '../api/client'
+import ChatHistory from '../components/ChatHistory'
 
 
 
@@ -33,6 +34,8 @@ export default function ChatPage() {
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const [historyKey, setHistoryKey] = useState(0)
+
   async function handleSend(question: string) {
     setMessages((current) => [...current, { role: 'USER', content: question }])
     setWaiting(true)
@@ -49,11 +52,39 @@ export default function ChatPage() {
     }
     finally{
       setWaiting(false)
+
+      setHistoryKey((key) => key + 1)
     }
   }
 
+  async function openChat(id: number) {  
+    setMessages([])
+    setSessionId(id)
+    setError(null) 
+    setWaiting(true)
+
+    try{
+      setMessages(await getMessages(id))
+    }
+    catch(err){
+      setSessionId(null)
+      setError(getErrorMessage(err))
+    }
+    finally{
+      setWaiting(false)
+    }
+  }
+
+  function newChat() {  
+    setMessages([])
+    setSessionId(null)
+    setError(null)
+  }
+
   return (
-    <div className="mx-auto flex h-full max-w-4xl flex-col">
+    <div className='mx-auto flex h-full max-w-6xl gap-6'>
+      <ChatHistory activeId={sessionId} reloadKey={historyKey} disabled={waiting} onOpen={openChat} onNew={newChat}></ChatHistory>
+      <div className="mx-auto flex h-full max-w-4xl flex-col">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Chat</h1>
@@ -72,5 +103,7 @@ export default function ChatPage() {
 
       <ChatInput onSend={handleSend} waiting={waiting}></ChatInput>
     </div>
+    </div>
+    
   )
 }

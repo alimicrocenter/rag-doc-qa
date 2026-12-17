@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ragdocqa.backend.dto.ChatAnswer;
+import com.ragdocqa.backend.dto.ChatMessageResponse;
+import com.ragdocqa.backend.dto.ChatSessionResponse;
 import com.ragdocqa.backend.dto.Source;
 import com.ragdocqa.backend.exception.ChatSessionNotFoundException;
 import com.ragdocqa.backend.model.ChatMessage;
@@ -86,5 +88,25 @@ public class ChatHistoryService {
             return oneLine;
         }
         return oneLine.substring(0, TITLE_LENGTH - 3) + "...";
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<ChatSessionResponse> sessions() {  
+       return sessionRepository.findAllByOrderByUpdatedAtDescIdDesc()
+       .stream()
+       .map(ChatSessionResponse::from) 
+       .toList();
+    }
+
+    @Transactional(readOnly = true) 
+    public List<ChatMessageResponse> messages(Long sessionId) {  
+        if(!sessionRepository.existsById(sessionId)) {  
+            throw new ChatSessionNotFoundException(sessionId);
+        }
+        return messageRepository.findBySessionIdOrderByIdAsc(sessionId)
+        .stream() 
+        .map(ChatMessageResponse::from)
+        .toList();
     }
 }
