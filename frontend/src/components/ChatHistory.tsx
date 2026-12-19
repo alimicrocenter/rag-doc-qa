@@ -15,7 +15,7 @@ type ChatHistoryProps = {
 
 export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNew }: ChatHistoryProps) {  
     const [sessions, setSessions] = useState<ChatSessionResponse[] | null>(null)
-    const [error, setError] = useState<String | null>(null) 
+    const [error, setError] = useState<string | null>(null) 
 
     useEffect(() => {  
         const controller = new AbortController()
@@ -31,7 +31,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
     }, [reloadKey])
 
     return (  
-        <nav aria-label="Chat HIstory" className="flex w-56 shrink-0 flex-col">
+        <nav aria-label="Chat history" className="flex w-56 shrink-0 flex-col">
             <button  
             type="button"
             onClick={() => {  
@@ -40,17 +40,20 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
         aria-disabled={disabled}
         className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
-            New Chat 
+            New chat 
             </button>
 
+            {sessions === null && !error && (  
+                <p role="status" className="mt-3 text-sm text-gray-500">Loading chats...</p>
+            )}
             {error && (  
                 <p role="alert" className="mt-3 text-xs text-red-700">  
                 {error}
                 </p>
             )}
-            {sessions?.length === 0 && <p className="mt-3 text-sm text-gray-500">No Chats yet.</p>}
+            {sessions?.length === 0 && <p className="mt-3 text-sm text-gray-500">No chats yet.</p>}
 
-            <u className="mt-3 flex-1 space-y-1 overflow-y-auto">
+            <ul className="mt-3 flex-1 space-y-1 overflow-y-auto">
                 {sessions?.map((session) => {  
                     const active = session.id === activeId 
                     return (  
@@ -77,7 +80,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
                         </li>
                     )
                 })}
-            </u>
+            </ul>
         </nav>
     )
 }

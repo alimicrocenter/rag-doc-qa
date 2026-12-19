@@ -2,6 +2,11 @@ import { api, API_URL } from "./client";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSessionResponse } from "./types";
 
 
+type StreamOptions = {  
+    signal: AbortSignal 
+    onSession: (sessionId: number) => void 
+    onToken: (text: string) => void
+}
 
 export async function listSessions(signal?: AbortSignal): Promise<ChatSessionResponse[]> {  
     const response = await api.get<ChatSessionResponse[]>('/api/chat/sessions', {signal})
@@ -17,12 +22,13 @@ export async function getMessages(sessionId: number): Promise<ChatMessage[]> {
 
 export async function streamQuestion(  
     request: ChatRequest,
-    onToken: (text: string) => void,
+    {signal, onSession, onToken}: StreamOptions,
 ): Promise<ChatAnswer> {  
     const response = await fetch(`${API_URL}/api/chat/stream`, {  
         method: 'POST',
         headers: {'Content-Type': 'application/json', Accept: 'text/event-stream'},
         body: JSON.stringify(request),
+        signal
     }).catch(() => {
         throw new Error('Cannot reach the server. Is the backend running?')
     })
@@ -43,7 +49,8 @@ export async function streamQuestion(
         const events = buffer.split('\n\n')
         buffer = events.pop() ?? ''
         for(const event of events) {
-            const {name, data} = parseEvent(event)  
+            const {name, data} = parseEvent(event)
+            if(name === "session") onSession(data.sessionId)  
             if(name === 'token') onToken(data.text)
             else if(name === 'done') return data 
             else if(name === 'error') throw new Error(data.message)

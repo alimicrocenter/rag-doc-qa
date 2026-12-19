@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ChatMessage, Source } from '../api/types'
 import ChatInput from '../components/ChatInput'
 import DocumentSelect from '../components/DocumentSelect'
@@ -32,36 +32,47 @@ export default function ChatPage() {
   const [documentId, setDocumentId] = useState<number | null>(null)
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [waiting, setWaiting] = useState(false)
+  const [loadingChat, setLoadingChat] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
   const [historyKey, setHistoryKey] = useState(0)
 
+  const controllerRef = useRef<AbortController | null>(null)
+
   async function handleSend(question: string) {
+    const controller = new AbortController()
+    controllerRef.current = controller
     setMessages((current) => [...current, { role: 'USER', content: question }])
     setWaiting(true)
     setError(null)
     try{
-      const reply = await streamQuestion({question, documentId, sessionId}, (text) => 
-      setMessages((current) => appendToken(current, text)),
-    )
+      const reply = await streamQuestion(
+        {question, documentId, sessionId},
+        {  
+          signal: controller.signal, 
+          onSession: setSessionId,
+          onToken: (text) => setMessages((current) => appendToken(current, text)),
+        },
+      )
       setMessages((current) => addSources(current, reply.sources))
-      setSessionId(reply.sessionId)
     }
     catch(err){
-      setError(getErrorMessage(err))
+      if(!controller.signal.aborted) setError(getErrorMessage(err))
     }
     finally{
       setWaiting(false)
-
       setHistoryKey((key) => key + 1)
     }
+  }
+
+  function handleStop() {  
+    controllerRef.current?.abort()
   }
 
   async function openChat(id: number) {  
     setMessages([])
     setSessionId(id)
     setError(null) 
-    setWaiting(true)
+    setLoadingChat(true)
 
     try{
       setMessages(await getMessages(id))
@@ -81,9 +92,11 @@ export default function ChatPage() {
     setError(null)
   }
 
+  const busy = waiting || loadingChat
+
   return (
     <div className='mx-auto flex h-full max-w-6xl gap-6'>
-      <ChatHistory activeId={sessionId} reloadKey={historyKey} disabled={waiting} onOpen={openChat} onNew={newChat}></ChatHistory>
+      <ChatHistory activeId={sessionId} reloadKey={historyKey} disabled={busy} onOpen={openChat} onNew={newChat}></ChatHistory>
       <div className="mx-auto flex h-full max-w-4xl flex-col">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -93,7 +106,18 @@ export default function ChatPage() {
         <DocumentSelect value={documentId} onChange={setDocumentId} />
       </div>
 
-      <MessageList messages={messages} waiting={waiting}></MessageList>
+      <MessageList messages={messages} waiting={waiting} loading={loadingChat}></MessageList>
+
+      {waiting && sessionId !==null && (  
+        <button  
+        type="button"
+        onClick={handleStop}
+        className="mx-auto mt-3 cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Stop generating
+        </button>
+      )}
+
 
       {error && (  
         <p role="alert" className='mt-4 rounded-md bg-red-50 p-3 text-sm text-red-700'>

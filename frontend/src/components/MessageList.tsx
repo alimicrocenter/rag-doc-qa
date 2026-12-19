@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { ChatMessage } from '../api/types'
 import MarkdownAnswer from './MarkdownAnswer'
 import SourceList from './SourceList'
@@ -6,9 +6,10 @@ import SourceList from './SourceList'
 type MessageListProps = {
   messages: ChatMessage[]
   waiting: boolean
+  loading: boolean
 }
 
-export default function MessageList({ messages, waiting }: MessageListProps) {
+export default function MessageList({ messages,waiting, loading }: MessageListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
   const thinking = waiting && messages.at(-1)?.role === 'USER'
@@ -24,11 +25,13 @@ export default function MessageList({ messages, waiting }: MessageListProps) {
       ref={listRef}
       role="log"
       aria-label="Conversation"
-      aria-busy={waiting}
+      aria-busy={waiting || loading}
       className="mt-6 flex-1 space-y-3 overflow-y-auto rounded-lg border border-gray-200 bg-white p-4"
     >
       {messages.length === 0 && !waiting && (
-        <p className="py-12 text-center text-sm text-gray-500">Ask a question about your documents to start.</p>
+        <p className="py-12 text-center text-sm text-gray-500">
+          {loading ? 'Loading chat...' : 'Ask a question about your documents to start.'}
+        </p>
       )}
       {messages.map((message, i) => 
 

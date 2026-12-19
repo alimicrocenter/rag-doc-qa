@@ -24,6 +24,7 @@ import com.ragdocqa.backend.dto.ChatAnswer;
 import com.ragdocqa.backend.dto.SearchResult;
 import com.ragdocqa.backend.dto.Source;
 import com.ragdocqa.backend.dto.StreamError;
+import com.ragdocqa.backend.dto.StreamSession;
 import com.ragdocqa.backend.dto.StreamToken;
 import com.ragdocqa.backend.model.ChatMessage;
 import com.ragdocqa.backend.model.MessageRole;
@@ -114,6 +115,8 @@ public class ChatService {
 
         Long sid = history.saveQuestion(sessionId, question);
 
+        ServerSentEvent<Object> session = event("session", new StreamSession(sid));
+
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");
             ChatAnswer noAnswer = history.saveAnswer(ChatAnswer.withoutModel(sid, NO_ANSWER, retrievalMs));
@@ -140,13 +143,15 @@ public class ChatService {
                 .map(text -> event("token", new StreamToken(text)));
 
         Mono<ServerSentEvent<Object>> done = Mono.fromSupplier(() -> {
-                    ChatAnswer result = toAnswer(sid, answer.toString(), chunks,
-                            last.get().getMetadata(), start, retrievalMs);
-                    return event("done", history.saveAnswer(result));
-                })
+            ChatAnswer result = toAnswer(sid, answer.toString(), chunks,
+                    last.get().getMetadata(), start, retrievalMs);
+            return event("done", history.saveAnswer(result));
+        })
                 .subscribeOn(Schedulers.boundedElastic());
 
-        return tokens.concatWith(done)
+        // Stop cancels the stream before "done" runs, so a stopped answer is not saved. On purpose:
+        // the server only notices the Stop at its next write, so it would save words the user never saw.
+        return Flux.concat(Flux.just(session), tokens, done)
                 .doOnCancel(() -> log.info("Client stopped the stream after {} characters", answer.length()))
                 .onErrorResume(e -> {
                     log.error("Streaming the answer failed", e);
@@ -262,13 +267,12 @@ public class ChatService {
         return normalized.startsWith("i dont know");
     }
 
-    private static List<Message> toPromptMessages(List<ChatMessage> saved) {  
+    private static List<Message> toPromptMessages(List<ChatMessage> saved) {
         List<Message> messages = new ArrayList<>();
-        for(ChatMessage m : saved) {  
-            if(m.getRole() == MessageRole.USER) {  
+        for (ChatMessage m : saved) {
+            if (m.getRole() == MessageRole.USER) {
                 messages.add(new UserMessage(m.getContent()));
-            }
-            else{  
+            } else {
                 String withoutCitation = OLD_CITATION.matcher(m.getContent()).replaceAll("");
                 messages.add(new AssistantMessage(withoutCitation));
             }

@@ -3,7 +3,7 @@ import type { DocumentResponse } from "../api/types"
 import { listDocuments } from "../api/documents"
 import { getErrorMessage } from "../api/client"
 import { formatDateTime } from "../utils/format"
-
+import {Link} from "react-router"
 
 type DocumentSelectProps = {  
     value: number | null 
@@ -11,7 +11,7 @@ type DocumentSelectProps = {
 }
 
 export default function DocumentSelect({value, onChange}: DocumentSelectProps){  
-    const [documents, setDocuments] = useState<DocumentResponse[]>([])
+    const [documents, setDocuments] = useState<DocumentResponse[] | null>(null)
     const [error, setError] = useState<string | null>(null)
 
 
@@ -32,13 +32,19 @@ export default function DocumentSelect({value, onChange}: DocumentSelectProps){
                 <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)} 
                 className="max-w-64 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-gray-500">
                     <option value="">All documents</option>
-                    {documents.map((doc) => (  
+                    {documents?.map((doc) => (  
                         <option key={doc.id} value={doc.id}>
                           {doc.filename} · {formatDateTime(doc.uploadedAt)}
                         </option>
                     ))}
                 </select>
             </label>
+            {documents?.length === 0 && (  
+                <p className="mt-1 text-xs text-gray-500">
+                    No documents are ready yet. <Link to="/documents" className="font-medium text-teal-700 underline">
+                    Upload a PDF</Link>
+                </p>
+            )}
             {error && (  
                 <p role="alert" className="mt-1 text-xs text-red-700">
                     {error}
