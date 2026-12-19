@@ -16,6 +16,7 @@ type ChatHistoryProps = {
 export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNew }: ChatHistoryProps) {  
     const [sessions, setSessions] = useState<ChatSessionResponse[] | null>(null)
     const [error, setError] = useState<string | null>(null) 
+    const [retryKey, setRetryKey] = useState(0)
 
     useEffect(() => {  
         const controller = new AbortController()
@@ -28,7 +29,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
             if(!controller.signal.aborted) setError(getErrorMessage(err))
         })
     return () => controller.abort()
-    }, [reloadKey])
+    }, [reloadKey, retryKey])
 
     return (  
         <nav aria-label="Chat history" className="flex w-56 shrink-0 flex-col">
@@ -48,7 +49,10 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
             )}
             {error && (  
                 <p role="alert" className="mt-3 text-xs text-red-700">  
-                {error}
+                {error}{' '}
+                <button type="button" onClick={() => setRetryKey((key) => key + 1)} className="cursor-pointer font-medium underline">
+                    Try again
+                </button>
                 </p>
             )}
             {sessions?.length === 0 && <p className="mt-3 text-sm text-gray-500">No chats yet.</p>}

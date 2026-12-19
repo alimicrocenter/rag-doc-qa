@@ -51,7 +51,7 @@ export async function streamQuestion(
         for(const event of events) {
             const {name, data} = parseEvent(event)
             if(name === "session") onSession(data.sessionId)  
-            if(name === 'token') onToken(data.text)
+            else if(name === 'token') onToken(data.text)
             else if(name === 'done') return data 
             else if(name === 'error') throw new Error(data.message)
         }

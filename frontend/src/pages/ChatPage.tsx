@@ -82,7 +82,7 @@ export default function ChatPage() {
       setError(getErrorMessage(err))
     }
     finally{
-      setWaiting(false)
+      setLoadingChat(false)
     }
   }
 
@@ -125,7 +125,7 @@ export default function ChatPage() {
         </p>
       )}
 
-      <ChatInput onSend={handleSend} waiting={waiting}></ChatInput>
+      <ChatInput onSend={handleSend} waiting={busy}></ChatInput>
     </div>
     </div>
     
