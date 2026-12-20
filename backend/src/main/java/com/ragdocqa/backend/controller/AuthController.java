@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ragdocqa.backend.dto.AuthRequest;
-import com.ragdocqa.backend.dto.UserResponse;
+import com.ragdocqa.backend.dto.AuthResponse;
 import com.ragdocqa.backend.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -25,13 +25,13 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse register(@Valid @RequestBody AuthRequest request) {
+    public AuthResponse register(@Valid @RequestBody AuthRequest request) {
         return authService.register(request);
     }
 
     // Day 44 returns a JWT here.
     @PostMapping("/login")
-    public UserResponse login(@Valid @RequestBody AuthRequest request) {
+    public AuthResponse login(@Valid @RequestBody AuthRequest request) {
         return authService.login(request);
     }
 }
