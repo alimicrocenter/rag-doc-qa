@@ -28,19 +28,25 @@ public class SearchService {
 
     // score = cosine similarity (1 - cosine distance); chunks below minScore are dropped.
     // minScore null -> app.search.min-score, documentId null -> search all documents.
-    public List<SearchResult> search(String query, int topK, Double minScore, Long documentId) {
-        SearchRequest.Builder request = SearchRequest.builder()
-            .query(query)
-            .topK(topK)
-            .similarityThreshold(minScore != null ? minScore : defaultMinScore);
+    public List<SearchResult> search(Long userId, String query, int topK, Double minScore, Long documentId) {
+       
+        FilterExpressionBuilder b = new FilterExpressionBuilder();
+        FilterExpressionBuilder.Op filter = b.eq("userId", userId);
 
         if (documentId != null) {
-            if (!documentRepository.existsById(documentId)) {
+            if (!documentRepository.findByIdAndUserId(documentId, userId).isEmpty()) {
                 throw new DocumentNotFoundException(documentId);
             }
-            request.filterExpression(new FilterExpressionBuilder().eq("documentId", documentId).build());
+          filter = b.and(filter, b.eq("documentId", documentId));
         }
 
-        return vectorStore.similaritySearch(request.build()).stream().map(SearchResult::from).toList();
+       SearchRequest request = SearchRequest.builder()
+                .query(query)
+                .topK(topK)
+                .similarityThreshold(minScore != null ? minScore : defaultMinScore)
+                .filterExpression(filter.build())
+                .build();
+
+        return vectorStore.similaritySearch(request).stream().map(SearchResult::from).toList();
     }
 }

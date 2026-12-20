@@ -40,6 +40,9 @@ public class Document {
     @Column(nullable = false, updatable = false)
     private Instant uploadedAt;
 
+     @Column(nullable=false, updatable=false)
+    private Long userId;
+
 
     @PrePersist
     void onCreate() {  

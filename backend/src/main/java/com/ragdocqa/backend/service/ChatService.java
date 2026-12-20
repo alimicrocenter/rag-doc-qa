@@ -83,7 +83,7 @@ public class ChatService {
         this.topK = topK;
     }
 
-    public ChatAnswer ask(String question, Long documentId, Long sessionId) {
+    public ChatAnswer ask(Long userId, String question, Long documentId, Long sessionId) {
         long start = System.nanoTime();
 
         // Read the history before saving the question, so the question is not in it twice.
@@ -105,15 +105,15 @@ public class ChatService {
         return history.saveAnswer(toAnswer(sid, answer, chunks, response.getMetadata(), start, retrievalMs));
     }
 
-    public Flux<ServerSentEvent<Object>> askStream(String question, Long documentId, Long sessionId) {
+    public Flux<ServerSentEvent<Object>> askStream(Long userId, String question, Long documentId, Long sessionId) {
         long start = System.nanoTime();
 
-        List<Message> pastMessages = toPromptMessages(history.recentMessages(sessionId));
+        List<Message> pastMessages = toPromptMessages(history.recentMessages(userId, sessionId));
         String searchQuery = rewriter.rewrite(pastMessages, question);
-        List<SearchResult> chunks = searchService.search(searchQuery, topK, null, documentId);
+        List<SearchResult> chunks = searchService.search(userId, searchQuery, topK, null, documentId);
         long retrievalMs = millisSince(start);
 
-        Long sid = history.saveQuestion(sessionId, question);
+        Long sid = history.saveQuestion(userId, sessionId, question);
 
         ServerSentEvent<Object> session = event("session", new StreamSession(sid));
 

@@ -49,7 +49,7 @@ public class DocumentService {
         this.transactionTemplate = transactionTemplate;
     }
 
-    public Document upload(MultipartFile file) throws IOException {
+    public Document upload(Long userId, MultipartFile file) throws IOException {
 
         if (file.isEmpty()) {
             throw new InvalidFileException("File is empty");
@@ -62,6 +62,7 @@ public class DocumentService {
         Document doc = new Document();
         doc.setFilename(file.getOriginalFilename() != null ? file.getOriginalFilename() : "unnamed.pdf");
         doc.setStatus(DocumentStatus.UPLOADED);
+        doc.setUserId(userId);
         doc = documentRepository.save(doc);
 
         Files.createDirectories(uploadDir);
@@ -77,9 +78,9 @@ public class DocumentService {
         return doc;
     }
 
-    public void delete(Long id) {
+    public void delete(Long userId, Long id) {
         transactionTemplate.executeWithoutResult(status -> {
-            Document doc = documentRepository.findById(id)
+            Document doc = documentRepository.findByIdAndUserId(id, userId)
                     .orElseThrow(() -> new DocumentNotFoundException(id));
 
             if (IN_PROGRESS.contains(doc.getStatus())) {

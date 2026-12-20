@@ -35,6 +35,9 @@ public class ChatSession {
     @Column(nullable =false)
     private Instant updatedAt;
 
+    @Column(nullable=false, updatable=false)
+    private Long userId;
+
     @PrePersist 
     void onCreate() {  
         Instant now = Instant.now();

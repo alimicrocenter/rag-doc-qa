@@ -15,7 +15,7 @@ public class TextChunker {
             .withChunkSize(500)
             .build();
 
-    public List<Document> chunk(Long documentId, String filename, List<String> pages) {
+    public List<Document> chunk(Long userId,Long documentId, String filename, List<String> pages) {
         List<Document> chunks = new ArrayList<>();
 
         for (int i = 0; i < pages.size(); i++) {
@@ -25,6 +25,7 @@ public class TextChunker {
             }
 
             Document page = new Document(text, Map.of(
+                "userId", userId,
                     "documentId", documentId,
                     "filename", filename,
                     "page", i + 1));

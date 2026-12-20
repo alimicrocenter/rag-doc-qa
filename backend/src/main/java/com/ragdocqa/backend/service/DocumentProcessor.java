@@ -49,7 +49,7 @@ public class DocumentProcessor {
             List<String> pages = pdfTextExtractor.extractPages(file);
             doc.setPageCount(pages.size());
 
-            List<org.springframework.ai.document.Document> chunks = textChunker.chunk(doc.getId(), doc.getFilename(), pages);
+            List<org.springframework.ai.document.Document> chunks = textChunker.chunk(doc.getUserId(), doc.getId(), doc.getFilename(), pages);
 
             if(chunks.isEmpty()){  
                 throw new IllegalStateException(  

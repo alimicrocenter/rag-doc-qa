@@ -37,10 +37,11 @@ public class ChatHistoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<ChatMessage> recentMessages(Long sessionId){
+    public List<ChatMessage> recentMessages(Long userId, Long sessionId){
         if(sessionId == null || historySize <=0){  
             return List.of();
         }
+        checkOwner(userId, sessionId);
            List<ChatMessage> newestFirst = messageRepository.findBySessionIdOrderByIdDesc(sessionId, Limit.of(historySize));
         return newestFirst.reversed();
     }
@@ -48,16 +49,16 @@ public class ChatHistoryService {
     // sessionId null -> start a new session titled after the question.
     // Returns the id of the session the question was saved in.
     @Transactional
-    public Long saveQuestion(Long sessionId, String question) {
+    public Long saveQuestion(Long userId, Long sessionId, String question) {
         ChatSession session;
         if(sessionId == null) {
             session = new ChatSession();
             session.setTitle(titleFrom(question));
+            session.setUserId(userId);
             session = sessionRepository.save(session);
         }
         else{
-            session = sessionRepository.findById(sessionId)
-            .orElseThrow(() -> new ChatSessionNotFoundException(sessionId));
+            session = checkOwner(userId, sessionId);
             session.setUpdatedAt(Instant.now());
         }
 
@@ -92,21 +93,23 @@ public class ChatHistoryService {
 
 
     @Transactional(readOnly = true)
-    public List<ChatSessionResponse> sessions() {  
-       return sessionRepository.findAllByOrderByUpdatedAtDescIdDesc()
+    public List<ChatSessionResponse> sessions(Long userId) {  
+       return sessionRepository.findAllByOrderByUpdatedAtDescIdDesc(userId)
        .stream()
        .map(ChatSessionResponse::from) 
        .toList();
     }
 
     @Transactional(readOnly = true) 
-    public List<ChatMessageResponse> messages(Long sessionId) {  
-        if(!sessionRepository.existsById(sessionId)) {  
-            throw new ChatSessionNotFoundException(sessionId);
-        }
+    public List<ChatMessageResponse> messages(Long userId, Long sessionId) {  
+        checkOwner(userId, sessionId);
         return messageRepository.findBySessionIdOrderByIdAsc(sessionId)
         .stream() 
         .map(ChatMessageResponse::from)
         .toList();
+    }
+
+    private ChatSession checkOwner(Long userId, Long sessionId) { 
+        return sessionRepository.findByIdAndUserId(sessionId, userId).orElseThrow(() -> new ChatSessionNotFoundException(sessionId));
     }
 }
