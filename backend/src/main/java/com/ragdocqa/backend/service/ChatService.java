@@ -87,12 +87,12 @@ public class ChatService {
         long start = System.nanoTime();
 
         // Read the history before saving the question, so the question is not in it twice.
-        List<Message> pastMessages = toPromptMessages(history.recentMessages(sessionId));
+        List<Message> pastMessages = toPromptMessages(history.recentMessages(userId, sessionId));
         String searchQuery = rewriter.rewrite(pastMessages, question);
-        List<SearchResult> chunks = searchService.search(searchQuery, topK, null, documentId);
+        List<SearchResult> chunks = searchService.search(userId, searchQuery, topK, null, documentId);
         long retrievalMs = millisSince(start);
 
-        Long sid = history.saveQuestion(sessionId, question);
+        Long sid = history.saveQuestion(userId, sessionId, question);
 
         if (chunks.isEmpty()) {
             log.info("No chunks passed the score threshold. Answering without the model");

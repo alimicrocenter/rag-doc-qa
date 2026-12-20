@@ -10,6 +10,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME) 
 @AuthenticationPrincipal(expression="T(Long).value(subject)")
-public @interface currentUserId {
+public @interface CurrentUserId {
     
 }

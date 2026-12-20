@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ragdocqa.backend.config.CurrentUserId;
 import com.ragdocqa.backend.dto.ChatAnswer;
 import com.ragdocqa.backend.dto.ChatRequest;
 import com.ragdocqa.backend.service.ChatHistoryService;
@@ -38,23 +39,23 @@ public class ChatController {
     }
 
     @PostMapping 
-    public ChatAnswer ask(@Valid @RequestBody ChatRequest request) {  
-        return chatService.ask(request.question(), request.documentId(), request.sessionId());
+    public ChatAnswer ask(@CurrentUserId Long userId, @Valid @RequestBody ChatRequest request) {  
+        return chatService.ask(userId, request.question(), request.documentId(), request.sessionId());
     }
 
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<ServerSentEvent<Object>> stream(@Valid @RequestBody ChatRequest request) {
-        return chatService.askStream(request.question(), request.documentId(), request.sessionId());
+    public Flux<ServerSentEvent<Object>> stream(@CurrentUserId Long userId,@Valid @RequestBody ChatRequest request) {
+        return chatService.askStream(userId, request.question(), request.documentId(), request.sessionId());
     }
 
     @GetMapping("/sessions")
-    public List<ChatSessionResponse> sessions() {  
-        return history.sessions();
+    public List<ChatSessionResponse> sessions(@CurrentUserId Long userId) {  
+        return history.sessions(userId);
     }
 
     @GetMapping("/sessions/{id}/messages")
-    public List<ChatMessageResponse> messages(@PathVariable Long id) {
-        return history.messages(id);
+    public List<ChatMessageResponse> messages(@CurrentUserId Long userId,@PathVariable Long id) {
+        return history.messages(userId, id);
     }
     
     

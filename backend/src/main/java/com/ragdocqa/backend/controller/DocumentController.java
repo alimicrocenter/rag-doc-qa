@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.ragdocqa.backend.config.CurrentUserId;
 import com.ragdocqa.backend.dto.DocumentResponse;
 import com.ragdocqa.backend.exception.DocumentNotFoundException;
 import com.ragdocqa.backend.repository.DocumentRepository;
@@ -37,29 +38,29 @@ public class DocumentController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public DocumentResponse upload(@RequestParam("file") MultipartFile file) throws IOException {  
-        return DocumentResponse.from(documentService.upload(file));
+    public DocumentResponse upload(@CurrentUserId Long userId, @RequestParam("file") MultipartFile file) throws IOException {  
+        return DocumentResponse.from(documentService.upload(userId, file));
     }
 
     @GetMapping
-    public List<DocumentResponse> list() {
-        return documentRepository.findAllByOrderByUploadedAtDescIdDesc()
+    public List<DocumentResponse> list(@CurrentUserId Long userId) {
+        return documentRepository.findAllByOrderByUploadedAtDescIdDesc(userId)
                 .stream()
                 .map(DocumentResponse::from)
                 .toList();
     }
 
     @GetMapping("/{id}")
-    public DocumentResponse get(@PathVariable Long id) {
-        return documentRepository.findById(id)
+    public DocumentResponse get(@CurrentUserId Long userId, @PathVariable Long id) {
+        return documentRepository.findByIdAndUserId(id, userId)
                 .map(DocumentResponse::from)
                 .orElseThrow(() -> new DocumentNotFoundException(id));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {  
-        documentService.delete(id);
+    public void delete(@CurrentUserId Long userId, @PathVariable Long id) {  
+        documentService.delete(userId, id);
     }
     
 }
