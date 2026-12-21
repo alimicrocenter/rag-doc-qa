@@ -13,7 +13,7 @@ import com.ragdocqa.backend.model.DocumentStatus;
 public interface DocumentRepository extends JpaRepository<Document, Long>{
 
     
-    List<Document> findAllByOrderByUploadedAtDescIdDesc(Long userId);
+    List<Document> findByUserIdOrderByUploadedAtDescIdDesc(Long userId);
 
     Optional<Document> findByIdAndUserId(Long id, Long userId);
 

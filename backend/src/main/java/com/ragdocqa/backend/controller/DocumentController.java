@@ -44,7 +44,7 @@ public class DocumentController {
 
     @GetMapping
     public List<DocumentResponse> list(@CurrentUserId Long userId) {
-        return documentRepository.findAllByOrderByUploadedAtDescIdDesc(userId)
+        return documentRepository.findByUserIdOrderByUploadedAtDescIdDesc(userId)
                 .stream()
                 .map(DocumentResponse::from)
                 .toList();

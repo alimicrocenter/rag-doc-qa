@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.ragdocqa.backend.model.ChatSession;
 
 public interface ChatSessionRepository extends JpaRepository<ChatSession, Long>{
-    List<ChatSession> findAllByOrderByUpdatedAtDescIdDesc(Long userId);
+    List<ChatSession> findByUserIdOrderByUploadedAtDescIdDesc(Long userId);
 
     Optional<ChatSession> findByIdAndUserId(Long id, Long userId);
 }

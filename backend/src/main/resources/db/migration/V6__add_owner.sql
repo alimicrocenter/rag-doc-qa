@@ -1,6 +1,6 @@
 
-ALTER TABLE documents       ADD COLUMN user_id BIGINT REFERENCES users (1d);
-ALTER TABLE chat_sessions       ADD COLUMN user_id BIGINT REFERENCES users (1d);
+ALTER TABLE documents       ADD COLUMN user_id BIGINT REFERENCES users (id);
+ALTER TABLE chat_sessions       ADD COLUMN user_id BIGINT REFERENCES users (id);
 
 
 UPDATE documents        SET user_id = (SELECT MIN(id) FROM users);

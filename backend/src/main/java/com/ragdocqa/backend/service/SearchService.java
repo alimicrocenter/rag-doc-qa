@@ -34,7 +34,7 @@ public class SearchService {
         FilterExpressionBuilder.Op filter = b.eq("userId", userId);
 
         if (documentId != null) {
-            if (!documentRepository.findByIdAndUserId(documentId, userId).isEmpty()) {
+            if (documentRepository.findByIdAndUserId(documentId, userId).isEmpty()) {
                 throw new DocumentNotFoundException(documentId);
             }
           filter = b.and(filter, b.eq("documentId", documentId));
