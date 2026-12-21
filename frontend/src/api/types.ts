@@ -46,3 +46,8 @@ export type ChatSessionResponse = {
     title: string 
     updatedAt: string 
 }
+
+export type AuthResponse = {  
+    token: string 
+    user: {id: Number; email: string}
+}

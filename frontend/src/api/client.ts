@@ -50,7 +50,7 @@ export function saveLogin(token: string, email: string) {
 export function logout() { 
     localStorage.removeItem('token')
     localStorage.removeItem('email')
-    window.location.replace('login')
+    window.location.replace('/login')
 }
 
 api.interceptors.request.use((config) => {  

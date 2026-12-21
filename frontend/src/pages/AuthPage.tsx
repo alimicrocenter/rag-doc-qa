@@ -44,7 +44,7 @@ export default function AuthPage({mode}: {mode:AuthMode}) {
                     required 
                     minLength={8}
                     maxLength={72}
-                    autoCapitalize={isLogin ? 'current-password' : 'new-password'}
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
                     className={inputClass}
                     ></input>
                 </label>
@@ -64,7 +64,7 @@ export default function AuthPage({mode}: {mode:AuthMode}) {
                 </button>
 
                 <p className="text-center text-sm text-gray-500">
-                    {isLogin ? 'No account yet?' : "Already have an account?"}
+                    {isLogin ? 'No account yet? ' : "Already have an account? "}
                     <Link to={isLogin ? "/register" : "/login"} className="font-medium text-teal-700 hover:underline">
                     {isLogin ? 'Create one' : 'Log in'}</Link>
                 </p>

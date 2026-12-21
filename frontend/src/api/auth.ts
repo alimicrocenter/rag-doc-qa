@@ -1,5 +1,6 @@
 import axios from "axios"
 import { API_URL, saveLogin } from "./client"
+import type { AuthResponse } from "./types"
 
 
 export type AuthMode = 'login' | 'register'

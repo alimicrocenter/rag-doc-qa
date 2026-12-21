@@ -94,7 +94,7 @@ public class ChatHistoryService {
 
     @Transactional(readOnly = true)
     public List<ChatSessionResponse> sessions(Long userId) {  
-       return sessionRepository.findByUserIdOrderByUploadedAtDescIdDesc(userId)
+       return sessionRepository.findByUserIdOrderByUpdatedAtDescIdDesc(userId)
        .stream()
        .map(ChatSessionResponse::from) 
        .toList();

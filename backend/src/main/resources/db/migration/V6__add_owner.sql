@@ -14,6 +14,6 @@ ALTER TABLE documents ALTER COLUMN user_id SET NOT NULL;
 ALTER TABLE chat_sessions ALTER COLUMN user_id SET NOT NULL;
 
 
-CREATE INDEX documents_user_id_idx ON documents (user_id)
+CREATE INDEX documents_user_id_idx ON documents (user_id);
 
-CREATE INDEX chat_sessions_user_id_idx ON chat_sessions (user_id)
+CREATE INDEX chat_sessions_user_id_idx ON chat_sessions (user_id);
