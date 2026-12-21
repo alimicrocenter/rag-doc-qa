@@ -62,7 +62,7 @@ public class DocumentProcessor {
             try{  
                 vectorStore.add(chunks);
             } catch(RuntimeException e) {  
-                throw new IllegalStateException("Could not create embedding. Check that Ollama is running and the bge-m3 model is pulled", e);
+                throw new IllegalStateException("Could not create embedding. Check that Ollama is running and the embedding model is pulled", e);
             }
 
             log.info("Document {}: saved {} chunks to vector_store", doc.getId(), chunks.size());

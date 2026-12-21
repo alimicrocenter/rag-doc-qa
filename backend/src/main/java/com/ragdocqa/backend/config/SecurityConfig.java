@@ -1,7 +1,5 @@
 package com.ragdocqa.backend.config;
 
-import java.nio.charset.StandardCharsets;
-
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -31,7 +29,7 @@ public class SecurityConfig {
         if(key.length < 32) {  
             throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
         }  
-        this.jwtKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_16), "HmacSHA256");
+        this.jwtKey = new SecretKeySpec(key, "HmacSHA256");
     }
 
     @Bean

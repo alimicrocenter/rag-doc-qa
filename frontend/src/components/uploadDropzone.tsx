@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { MAX_UPLOAD_MB } from '../api/documents'
+import { MAX_PAGES, MAX_UPLOAD_MB } from '../api/documents'
 
 type UploadDropzoneProps = {  
     onFiles: (files: File[]) => void
@@ -70,7 +70,7 @@ export default function UploadDropzone({ onFiles }: UploadDropzoneProps) {
       <span className="mt-3 text-sm font-medium text-gray-900">
         {dragging ? 'Drop to upload' : 'Drag PDFs here, or click to choose'}
       </span>
-      <span className="mt-1 text-xs text-gray-500">PDF only, up to {MAX_UPLOAD_MB} MB each</span>
+      <span className="mt-1 text-xs text-gray-500">PDF only, up to {MAX_UPLOAD_MB} MB and {MAX_PAGES} pages each</span>
         </label>
     )
 }

@@ -59,8 +59,14 @@ public class DocumentService {
             throw new InvalidFileException("Only PDF files are allowed");
         }
 
+        String filename = file.getOriginalFilename() != null ? filegetOriginalFilename() : "unamed.pdf";
+        if(filename.length() > 255) {  
+            throw new InvalidFileException("File name is too long (255 characters at most)");
+        }
+
+
         Document doc = new Document();
-        doc.setFilename(file.getOriginalFilename() != null ? file.getOriginalFilename() : "unnamed.pdf");
+        doc.setFilename(filename);
         doc.setStatus(DocumentStatus.UPLOADED);
         doc.setUserId(userId);
         doc = documentRepository.save(doc);

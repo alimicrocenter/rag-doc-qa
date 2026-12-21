@@ -2,7 +2,9 @@
 import { api } from './client'
 import type { DocumentResponse } from './types'
 
+// Same limits as the backend (application.properties)
 export const MAX_UPLOAD_MB = 20
+export const MAX_PAGES = 300
 
 export async function listDocuments(signal?: AbortSignal): Promise<DocumentResponse[]> {
   const response = await api.get<DocumentResponse[]>('/api/documents', { signal })
