@@ -19,12 +19,18 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import com.nimbusds.jose.util.StandardCharset;
+
 @Configuration
 public class SecurityConfig {
 
     private final SecretKey jwtKey; 
 
-    public SecurityConfig(@Value("${app.jwt.secret}") String secret) {  
+    public SecurityConfig(@Value("${app.jwt.secret}") String secret) {
+        byte[] key = secret.getBytes(StandardCharset.UTF_8);
+        if(key.length < 32) {  
+            throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
+        }  
         this.jwtKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_16), "HmacSHA256");
     }
 
