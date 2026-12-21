@@ -1,4 +1,5 @@
 import { NavLink } from "react-router"
+import { getEmail, logout } from "../api/client"
 
 
 
@@ -9,6 +10,7 @@ const links = [
 
 
 export default function Sidebar() {  
+    const email = getEmail() ?? ''
     return (  
         <aside className="flex w-60 shrink-0 flex-col border-r border-gray-200 bg-white">
             <div className="px-5 py-5 text-lg font-semibold">RAG DOC Q&amp;A</div>
@@ -26,6 +28,13 @@ export default function Sidebar() {
                     >{link.label}</NavLink>
                 ))}
             </nav>
+
+            <div className="mt-auto border-t border-gray-200 px-5 py-4 text-sm">
+                <p className="truncate text-gray-500" title={email}>{email}</p>
+                <button type="button" onClick={logout} className="mt-1 cursor-pointer font-medium text-gray-700 hover:text-gray-900">
+                    Log out 
+                </button>
+            </div>
         </aside>
     )
 }

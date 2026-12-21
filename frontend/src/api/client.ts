@@ -33,3 +33,36 @@ export function getErrorMessage(error: unknown): string {
     }
     return error instanceof Error ? error.message : 'Something went wrong'
 }
+
+export function getToken() {
+    return localStorage.getItem('token')
+}
+
+export function getEmail() {  
+    return localStorage.getItem('email')
+}
+
+export function saveLogin(token: string, email: string) {  
+    localStorage.setItem('token', token)
+    localStorage.setItem('email', email)
+}
+
+export function logout() { 
+    localStorage.removeItem('token')
+    localStorage.removeItem('email')
+    window.location.replace('login')
+}
+
+api.interceptors.request.use((config) => {  
+    const token = getToken()
+    if(token) config.headers.Authorization = `Bearer ${token}`
+    return config
+})
+
+api.interceptors.response.use(  
+    (response) => response,
+    (error) => {  
+        if(error.response?.status === 401) logout()
+            return Promise.reject(error)
+    },
+)

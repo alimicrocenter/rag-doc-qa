@@ -1,4 +1,4 @@
-import { api, API_URL } from "./client";
+import { api, API_URL, getToken, logout } from "./client";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSessionResponse } from "./types";
 
 
@@ -26,12 +26,14 @@ export async function streamQuestion(
 ): Promise<ChatAnswer> {  
     const response = await fetch(`${API_URL}/api/chat/stream`, {  
         method: 'POST',
-        headers: {'Content-Type': 'application/json', Accept: 'text/event-stream'},
+        headers: {'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${getToken()}`},
         body: JSON.stringify(request),
         signal
     }).catch(() => {
         throw new Error('Cannot reach the server. Is the backend running?')
     })
+
+    if(response.status === 401) logout()
 
     if(!response.ok || !response.body) {  
         const problem = await response.json().catch(() => null)
