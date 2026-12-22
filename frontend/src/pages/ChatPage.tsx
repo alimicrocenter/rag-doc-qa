@@ -97,7 +97,7 @@ export default function ChatPage() {
   return (
     <div className='mx-auto flex h-full max-w-6xl gap-6'>
       <ChatHistory activeId={sessionId} reloadKey={historyKey} disabled={busy} onOpen={openChat} onNew={newChat}></ChatHistory>
-      <div className="mx-auto flex h-full max-w-4xl flex-col">
+      <div className="flex h-full min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Chat</h1>

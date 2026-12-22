@@ -66,3 +66,7 @@ api.interceptors.response.use(
             return Promise.reject(error)
     },
 )
+
+window.addEventListener('storage', (e) => {  
+    if(e.key === 'token') window.location.reload()
+})

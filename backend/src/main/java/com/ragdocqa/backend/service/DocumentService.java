@@ -59,7 +59,7 @@ public class DocumentService {
             throw new InvalidFileException("Only PDF files are allowed");
         }
 
-        String filename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "unamed.pdf";
+        String filename = file.getOriginalFilename() != null ? file.getOriginalFilename() : "unnamed.pdf";
         if(filename.length() > 255) {  
             throw new InvalidFileException("File name is too long (255 characters at most)");
         }

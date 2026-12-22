@@ -1,6 +1,9 @@
 package com.ragdocqa.backend;
 
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import java.util.Arrays;
@@ -20,6 +23,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import com.ragdocqa.backend.dto.ChatRequest;
 
 import com.ragdocqa.backend.dto.AuthRequest;
 import com.ragdocqa.backend.dto.AuthResponse;
@@ -49,6 +53,10 @@ class BackendApplicationTests {
 
         RestTestClient ali = logIn("ali@test.com");
         RestTestClient sara = logIn("sara@test.com");
+
+                ali.post().uri("/api/chat").body(new ChatRequest("Hello?", null, null)).exchange().expectStatus().isOk(); // chat 1
+        sara.get().uri("/api/chat/sessions").exchange().expectBody().jsonPath("$").isEmpty();
+        sara.get().uri("/api/chat/sessions/1/messages").exchange().expectStatus().isNotFound();
 
         var form = new LinkedMultiValueMap<String, Object>();
         form.add("file", new FileSystemResource("test-pdfs/1-brewmaster-manual.pdf"));

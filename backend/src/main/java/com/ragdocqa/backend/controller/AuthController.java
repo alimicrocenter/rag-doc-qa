@@ -29,7 +29,6 @@ public class AuthController {
         return authService.register(request);
     }
 
-    // Day 44 returns a JWT here.
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody AuthRequest request) {
         return authService.login(request);

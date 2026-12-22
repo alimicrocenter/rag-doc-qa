@@ -121,6 +121,7 @@ public class ChatService {
             log.info("No chunks passed the score threshold. Answering without the model");
             ChatAnswer noAnswer = history.saveAnswer(ChatAnswer.withoutModel(sid, NO_ANSWER, retrievalMs));
             return Flux.just(
+                    session,
                     event("token", new StreamToken(NO_ANSWER)),
                     event("done", noAnswer));
         }

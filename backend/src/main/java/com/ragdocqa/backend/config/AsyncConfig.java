@@ -13,7 +13,6 @@ public class AsyncConfig {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(1);
         executor.setMaxPoolSize(1);
-        executor.setQueueCapacity(50);
         executor.setThreadNamePrefix("doc-processor-");
         return executor;
     }

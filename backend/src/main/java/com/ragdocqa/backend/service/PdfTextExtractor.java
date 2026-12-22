@@ -35,7 +35,7 @@ public class PdfTextExtractor {
             for(int page = 1; page <= pageCount; page++){
                 stripper.setStartPage(page);
                 stripper.setEndPage(page);
-                pages.add(stripper.getText(pdf).strip());
+                pages.add(stripper.getText(pdf).replace('\0', ' ').strip());
             }
             return pages;
         }

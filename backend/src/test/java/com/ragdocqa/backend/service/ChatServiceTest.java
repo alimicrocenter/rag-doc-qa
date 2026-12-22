@@ -1,15 +1,18 @@
 package com.ragdocqa.backend.service;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.AdditionalAnswers.returnsFirstArg;
-import static org.mockito.Mockito.*;
-
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -18,6 +21,7 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.http.codec.ServerSentEvent;
 
 import com.ragdocqa.backend.dto.ChatAnswer;
 import com.ragdocqa.backend.dto.SearchResult;
@@ -63,5 +67,15 @@ class ChatServiceTest {
 
     private static SearchResult chunk(int page) {
         return new SearchResult("id", "text of page " + page, 0.8, 7L, "manual.pdf", page);
+    }
+
+    @Test 
+    void theStreamAlwaysStartsWithTheSession() {  
+         when(searchService.search(any(), any(), anyInt(), any(), any())).thenReturn(List.of()); 
+
+        var events = chatService.askStream(1L, "What is the captial of france", null, null).collectList().block(); 
+
+        assertThat(events).extracting(ServerSentEvent::event).containsExactly("session", "token", "done");
+
     }
 }

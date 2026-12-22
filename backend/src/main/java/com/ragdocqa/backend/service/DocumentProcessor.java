@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -68,7 +69,7 @@ public class DocumentProcessor {
             log.info("Document {}: saved {} chunks to vector_store", doc.getId(), chunks.size());
             doc.setStatus(DocumentStatus.READY);
        } catch (IllegalStateException e) {
-            log.warn("Processing failed for document {}: {}", doc.getId(), e.getMessage());
+            log.warn("Processing failed for document {}: {}", doc.getId(), e.getMessage(), NestedExceptionUtils.getRootCause(e));
             doc.setStatus(DocumentStatus.FAILED);
             doc.setErrorMessage(e.getMessage());
         } catch (Exception e) {

@@ -20,7 +20,6 @@ import reactor.core.publisher.Flux;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.ragdocqa.backend.dto.ChatMessageResponse;
 import com.ragdocqa.backend.dto.ChatSessionResponse;
@@ -30,7 +29,7 @@ import com.ragdocqa.backend.dto.ChatSessionResponse;
 @RequestMapping("/api/chat")
 public class ChatController {
     
-    public final ChatService chatService;
+    private final ChatService chatService;
     private final ChatHistoryService history;
 
     public ChatController(ChatService chatService, ChatHistoryService history){  
