@@ -31,22 +31,23 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DocumentService {
 
+    private final FileStorage fileStorage;
+
     private static final byte[] PDF_MAGIC = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 
     private static final List<DocumentStatus> IN_PROGRESS = List.of(DocumentStatus.UPLOADED, DocumentStatus.PROCESSING);
 
     private final DocumentRepository documentRepository;
-    private final Path uploadDir;
     private final DocumentProcessor documentProcessor;
     private final VectorStore vectorStore;
     private final TransactionTemplate transactionTemplate;
 
-    public DocumentService(DocumentRepository documentRepository, DocumentProcessor documentProcessor, VectorStore vectorStore, TransactionTemplate transactionTemplate, @Value("${app.storage.upload-dir}") String uploadDir) {
+    public DocumentService(DocumentRepository documentRepository, DocumentProcessor documentProcessor, VectorStore vectorStore, TransactionTemplate transactionTemplate, FileStorage fileStorage) {
         this.documentRepository = documentRepository;
-        this.uploadDir = Path.of(uploadDir).toAbsolutePath().normalize();
         this.documentProcessor = documentProcessor;
         this.vectorStore = vectorStore;
         this.transactionTemplate = transactionTemplate;
+        this.fileStorage = fileStorage;
     }
 
     public Document upload(Long userId, MultipartFile file) throws IOException {
@@ -70,17 +71,15 @@ public class DocumentService {
         doc.setStatus(DocumentStatus.UPLOADED);
         doc.setUserId(userId);
         doc = documentRepository.save(doc);
-
-        Files.createDirectories(uploadDir);
         try {
-            file.transferTo(filePath(doc));
-        } catch (IOException e) {
+            fileStorage.save(doc.getId(), file.getResource());
+        } catch (RuntimeException e) {
             documentRepository.delete(doc);
-            throw e;
+            throw new IOException("could not save the PDF in supabase Storage", e);
 
         }
 
-        documentProcessor.process(doc.getId(), filePath(doc));
+        documentProcessor.process(doc.getId());
         return doc;
     }
 
@@ -97,13 +96,13 @@ public class DocumentService {
             documentRepository.delete(doc);
         });
 
-       Path file = filePath(id);
         try {
-            Files.deleteIfExists(file);
+            fileStorage.delete(id);
             log.info("Document {} deleted with its chunks and file", id);
-        } catch (IOException e) {
-            log.warn("Document {} deleted, but its file {} could not be removed", id, file, e);
+        } catch (RuntimeException e) {
+            log.warn("Document {} deleted, but its file {} could not be removed", id, e);
         }
+        
 
     }
 
@@ -120,14 +119,6 @@ public class DocumentService {
 
     private Filter.Expression chunksOf(Long documentId) {
         return new FilterExpressionBuilder().eq("documentId", documentId).build();
-    }
-
-    private Path filePath(Document doc) {
-        return filePath(doc.getId());
-    }
-
-    private Path filePath(Long documentId) {
-        return uploadDir.resolve(documentId + ".pdf");
     }
 
     private boolean isPdf(MultipartFile file) throws IOException {

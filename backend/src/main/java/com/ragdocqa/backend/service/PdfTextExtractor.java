@@ -1,7 +1,6 @@
 package com.ragdocqa.backend.service;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,9 +19,9 @@ public class PdfTextExtractor {
         this.maxPages = maxPages;
     }
 
-    public List<String> extractPages(Path pdfPath) throws IOException {
+    public List<String> extractPages(byte[] file) throws IOException {
 
-        try (PDDocument pdf = Loader.loadPDF(pdfPath.toFile())){
+        try (PDDocument pdf = Loader.loadPDF(file)){
             PDFTextStripper stripper = new PDFTextStripper();
             int pageCount = pdf.getNumberOfPages();
             // Check before reading any text: counting is instant, but reading 100,000 tiny pages takes hours

@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.io.IOException;
-import java.nio.file.Path;
+
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
+
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -32,14 +32,14 @@ class DocumentServiceTest {
     @Mock DocumentProcessor documentProcessor;
     @Mock VectorStore vectorStore;
     @Mock PlatformTransactionManager transactionManager; // a fake TransactionTemplate would not run the delete code
-    @TempDir Path uploadDir; // a new folder for each test, deleted afterwards
+    @Mock FileStorage fileStorage; // a new folder for each test, deleted afterwards
 
     DocumentService documentService;
 
     @BeforeEach
     void setUp() {
         documentService = new DocumentService(documentRepository, documentProcessor, vectorStore,
-                new TransactionTemplate(transactionManager), uploadDir.toString());
+                new TransactionTemplate(transactionManager), fileStorage);
     }
 
     @Test
@@ -50,8 +50,18 @@ class DocumentServiceTest {
 
         documentService.upload(1L, file("manual.pdf", "%PDF-1.7"));
 
-        assertThat(uploadDir.resolve("7.pdf")).exists();
-        verify(documentProcessor).process(7L, uploadDir.resolve("7.pdf"));
+        verify(fileStorage).save(eq(7L), any());
+        verify(documentProcessor).process(7L);
+    }
+
+    @Test 
+    void aFailedUploadedLeavesNoDocument() {  
+        Document saved = new Document(); 
+        when(documentRepository.save(any())).thenReturn(saved);
+        doThrow(new RuntimeException("Supabase is down")).when(fileStorage).save(any(), any());
+
+        assertThatThrownBy(() -> documentService.upload(1L, file("manual.pdf", "%PDF-1.7"))).isInstanceOf(IOException.class);
+        verify(documentRepository).delete(saved);
     }
 
     @Test
@@ -66,7 +76,7 @@ class DocumentServiceTest {
         when(documentRepository.findByIdAndUserId(7L, 2L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> documentService.delete(2L, 7L)).isInstanceOf(DocumentNotFoundException.class);
-        verifyNoInteractions(vectorStore);
+        verifyNoInteractions(vectorStore, fileStorage);
     }
 
     @Test

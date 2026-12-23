@@ -27,10 +27,10 @@ import com.ragdocqa.backend.dto.ChatRequest;
 
 import com.ragdocqa.backend.dto.AuthRequest;
 import com.ragdocqa.backend.dto.AuthResponse;
-
+import com.ragdocqa.backend.service.FileStorage;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
-        "app.jwt.secret=only-for-tests-only-for-tests-1234",
-        "app.storage.upload-dir=target/test-uploads" }) // not uploads/: this test's 1.pdf would replace yours
+        "app.jwt.secret=only-for-tests-only-for-tests-1234"})
+        
 @AutoConfigureRestTestClient
 @Testcontainers(disabledWithoutDocker = true) // no Docker: skip this test
 class BackendApplicationTests {
@@ -38,18 +38,19 @@ class BackendApplicationTests {
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("pgvector/pgvector:pg17");
-
     @MockitoBean EmbeddingModel embeddingModel;
+    @MockitoBean FileStorage fileStorage;
     @Autowired RestTestClient api;
 
     @Test
-    void onlyTheOwnerFindsADocument() {
+    void onlyTheOwnerFindsADocument() throws Exception{
         // Every text gets the same vector, so Ali's chunks match Sara's search too. Only the userId filter hides them.
         float[] vector = new float[1024];
         Arrays.fill(vector, 1f);
         when(embeddingModel.embed(anyString())).thenReturn(vector); // the search text
         when(embeddingModel.embed(anyList(), any(), any())) // the chunks: one vector each, 100 is plenty
                 .thenReturn(Collections.nCopies(100, vector));
+        when(fileStorage.load(1L)).thenReturn(new FileSystemResource("test-pdfs/1-brewmaster-manual.pdf").getContentAsByteArray());
 
         RestTestClient ali = logIn("ali@test.com");
         RestTestClient sara = logIn("sara@test.com");

@@ -1,6 +1,5 @@
 package com.ragdocqa.backend.service;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import org.springframework.ai.vectorstore.VectorStore;
@@ -22,21 +21,23 @@ public class DocumentProcessor {
     private final PdfTextExtractor pdfTextExtractor;
     private final TextChunker textChunker;
     private final VectorStore vectorStore;
-
+    private final FileStorage fileStorage;
     public DocumentProcessor(  
         DocumentRepository documentRepository, 
         PdfTextExtractor pdfTextExtractor, 
         TextChunker textChunker, 
-        VectorStore vectorStore  
+        VectorStore vectorStore,
+        FileStorage fileStorage  
     ) {  
         this.documentRepository = documentRepository;
         this.pdfTextExtractor = pdfTextExtractor;
         this.textChunker = textChunker;
         this.vectorStore = vectorStore;
+        this.fileStorage = fileStorage;
     }
 
     @Async("documentProcessingExcutor")
-    public void process(Long documentId, Path file){  
+    public void process(Long documentId){  
         Document doc = documentRepository.findById(documentId).orElse(null);
         if(doc == null){  
             log.warn("Document {} not found, skipping processing", documentId);
@@ -47,7 +48,7 @@ public class DocumentProcessor {
         doc = documentRepository.save(doc);
 
         try {  
-            List<String> pages = pdfTextExtractor.extractPages(file);
+            List<String> pages = pdfTextExtractor.extractPages(fileStorage.load(documentId));
             doc.setPageCount(pages.size());
 
             List<org.springframework.ai.document.Document> chunks = textChunker.chunk(doc.getUserId(), doc.getId(), doc.getFilename(), pages);
