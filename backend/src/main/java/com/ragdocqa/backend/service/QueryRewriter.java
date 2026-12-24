@@ -64,11 +64,11 @@ public class QueryRewriter {
 
             String rewritten = clean(reply);
             if (rewritten.isEmpty() || rewritten.length() > MAX_LENGTH) {
-                log.warn("Unusable rewrite, searching with the original question. Model said: {}", reply);
+                log.debug("Unusable rewrite, searching with the original question. Model said: {}", reply);
                 return question;
             }
 
-            log.info("Search query: \"{}\" (rewritten from \"{}\" in {} ms)",
+            log.debug("Search query: \"{}\" (rewritten from \"{}\" in {} ms)",
                     rewritten, question, (System.nanoTime() - start) / 1_000_000);
             return rewritten;
         } catch (RuntimeException e) {

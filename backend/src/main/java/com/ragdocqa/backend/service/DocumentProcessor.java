@@ -64,7 +64,7 @@ public class DocumentProcessor {
             try{  
                 vectorStore.add(chunks);
             } catch(RuntimeException e) {  
-                throw new IllegalStateException("Could not create embedding. Check that Ollama is running and the embedding model is pulled", e);
+                throw new IllegalStateException("The AI is not available right now. Delete this PDF and upload it again later", e);
             }
 
             log.info("Document {}: saved {} chunks to vector_store", doc.getId(), chunks.size());
@@ -73,7 +73,7 @@ public class DocumentProcessor {
             log.warn("Processing failed for document {}: {}", doc.getId(), e.getMessage(), NestedExceptionUtils.getRootCause(e));
             doc.setStatus(DocumentStatus.FAILED);
             doc.setErrorMessage(e.getMessage());
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.warn("Processing failed for document {}", doc.getId(), e);
             doc.setStatus(DocumentStatus.FAILED);
             doc.setErrorMessage("Could not read this PDF. The file may be damaged or password-protected");

@@ -157,7 +157,7 @@ public class ChatService {
                 .onErrorResume(e -> {
                     log.error("Streaming the answer failed", e);
                     return Flux.just(event("error",
-                            new StreamError("Could not generate the answer. Check that Ollama is running.")));
+                            new StreamError("The AI is not available right now. Please try again later.")));
                 });
     }
 

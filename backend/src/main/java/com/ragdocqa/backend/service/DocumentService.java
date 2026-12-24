@@ -3,8 +3,6 @@ package com.ragdocqa.backend.service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
@@ -100,7 +98,7 @@ public class DocumentService {
             fileStorage.delete(id);
             log.info("Document {} deleted with its chunks and file", id);
         } catch (RuntimeException e) {
-            log.warn("Document {} deleted, but its file {} could not be removed", id, e);
+            log.warn("Document {} deleted, but its file could not be removed", id, e);
         }
         
 

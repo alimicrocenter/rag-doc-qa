@@ -45,9 +45,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ResourceAccessException.class)
-    public ProblemDetail handleOllamaDown(ResourceAccessException ex) {
-        log.warn("Could not reach Ollama: {}", ex.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "Cannot reach Ollama. Check that it is running");
+    public ProblemDetail handleAiDown(ResourceAccessException ex) {
+        log.warn("The Ai did not answer: {}", ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "The AI is not available right now. Please try again later");
     }
 
     @ExceptionHandler(EmailTakenException.class)

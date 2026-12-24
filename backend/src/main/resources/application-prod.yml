@@ -1,0 +1,17 @@
+# Only for the live site: the AI comes from Cloudflare instead of Ollama.
+# Cloudflare copies OpenAI's API, so Spring's openai client works for the chat.
+spring:
+  ai:
+    model:
+      chat: openai
+      embedding: none # CloudflareEmbeddingModel does it
+    openai:
+      base-url: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+      api-key: ${CLOUDFLARE_API_TOKEN}
+      chat:
+        model: "@cf/google/gemma-4-26b-a4b-it"
+        temperature: 0.2
+        max-tokens: 1000
+        extra-body:
+          chat_template_kwargs:
+            enable_thinking: false # answer at once, like think=false in Ollama
