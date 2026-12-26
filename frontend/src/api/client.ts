@@ -12,6 +12,19 @@ export const api = axios.create({
     timeout: 30_000
 })
 
+export const NO_ANSWER = 'No answer from the server. It may be asleep: reload the page to wake it up.'
+
+export async function wakeServer() {  
+    while(true) {  
+        try{ 
+            await fetch(`${API_URL}/api/hello`)
+            return 
+        }
+        catch{ 
+            await new Promise((resolve) => setTimeout(resolve, 5000))
+        }
+    }
+}
 
 type ProblemDetail = {  
     title?: string
@@ -25,11 +38,7 @@ export function getErrorMessage(error: unknown): string {
             const problem = error.response.data
             return problem?.detail ?? problem?.title ?? `Request failed with status ${error.response.status}`
         }
-        if(error.code === 'ECONNABORTED') {  
-            return 'The server took too long to answer.'
-        }
-
-        return 'Cannot reach the server. Is the backend running?'
+        return NO_ANSWER
     }
     return error instanceof Error ? error.message : 'Something went wrong'
 }

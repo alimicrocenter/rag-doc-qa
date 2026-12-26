@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())     // reuse CorsConfig
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/hello").permitAll()
                         .anyRequest().authenticated())
                 // the JWT filter: reads "Authorization: Bearer <token>", checks it with jwtDecoder(), 401 if bad
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))

@@ -1,4 +1,4 @@
-import { api, API_URL, getToken, logout } from "./client";
+import { api, API_URL, getToken, logout, NO_ANSWER } from "./client";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSessionResponse } from "./types";
 
 
@@ -30,7 +30,7 @@ export async function streamQuestion(
         body: JSON.stringify(request),
         signal
     }).catch(() => {
-        throw new Error('Cannot reach the server. Is the backend running?')
+        throw new Error(NO_ANSWER);
     })
 
     if(response.status === 401) logout()

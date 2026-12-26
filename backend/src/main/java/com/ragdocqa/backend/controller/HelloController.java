@@ -11,7 +11,7 @@ public class HelloController {
     // " Without it, Spring would try to find an HTML page instead.
 
     //@GetMapping("/hello") makes a GET /hello request call this method.
-    @GetMapping("/hello")
+    @GetMapping("/api/hello")
     public String hello() { 
         return "Hello from rag-doc-qa";
     }
