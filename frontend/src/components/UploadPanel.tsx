@@ -3,6 +3,7 @@ import { MAX_UPLOAD_MB, uploadDocument } from "../api/documents"
 import { formatFileSize } from "../utils/format"
 import { getErrorMessage } from "../api/client"
 import UploadDropzone from "./uploadDropzone"
+import demoPdf from "../assets/brewmaster-manual.pdf"
 
 
 type Upload = {  
@@ -22,11 +23,13 @@ function checkFile(file: File): string | null {
 
 type UploadPanelProps = {  
     onUploaded: () => void 
+    showDemo: boolean
 }
 
-export default function UploadPanel({ onUploaded }: UploadPanelProps) {  
+export default function UploadPanel({ onUploaded, showDemo }: UploadPanelProps) {  
 
     const [uploads, setUploads] = useState<Upload[]>([])
+    const [demoBusy, setDemoBusy] = useState(false)
 
     const nextId = useRef(1)
 
@@ -58,9 +61,29 @@ export default function UploadPanel({ onUploaded }: UploadPanelProps) {
     for (const file of files) startUpload(file)
   }
 
+  // The demo PDF goes through the same upload as any other file
+  async function uploadDemo() {
+    setDemoBusy(true)
+    try {
+      const response = await fetch(demoPdf)
+      await startUpload(new File([await response.blob()], 'brewmaster-manual.pdf', { type: 'application/pdf' }))
+    } finally {
+      setDemoBusy(false)
+    }
+  }
+
   return (
     <>
       <UploadDropzone onFiles={handleFiles} />
+
+      {showDemo && (
+        <p className="mt-3 text-center text-sm text-gray-600">
+          No PDF at hand?{' '}
+          <button type="button" onClick={uploadDemo} disabled={demoBusy} className="cursor-pointer font-medium text-teal-700 underline">
+            Use the demo PDF
+          </button>
+        </p>
+      )}
 
       {uploads.length > 0 && (
         <ul className="mt-4 space-y-2">

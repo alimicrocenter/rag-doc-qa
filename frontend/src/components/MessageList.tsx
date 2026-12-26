@@ -26,11 +26,11 @@ export default function MessageList({ messages,waiting, loading }: MessageListPr
       role="log"
       aria-label="Conversation"
       aria-busy={waiting || loading}
-      className="mt-6 flex-1 space-y-3 overflow-y-auto rounded-lg border border-gray-200 bg-white p-4"
+      className="mt-6 flex-1 space-y-3 overflow-y-auto rounded-lg border border-gray-200 bg-white p-4 min-h-48"
     >
       {messages.length === 0 && !waiting && (
         <p className="py-12 text-center text-sm text-gray-500">
-          {loading ? 'Loading chat...' : 'Ask a question about your documents to start.'}
+          {loading ? 'Loading chat...' : 'Ask a question about your documents to start. With the demo PDF, try "How do I descale the machine?"'}
         </p>
       )}
       {messages.map((message, i) => 

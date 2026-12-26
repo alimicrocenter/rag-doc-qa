@@ -13,7 +13,7 @@ export default function DocumentsTable({ documents, deletingIds, onDelete }: Doc
   return (
     <div className="relative mt-6 overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+        <thead className="hidden border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500 lg:table-header-group">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">Name</th>
             <th scope="col" className="px-4 py-3 font-medium">Status</th>
@@ -30,10 +30,10 @@ export default function DocumentsTable({ documents, deletingIds, onDelete }: Doc
             const busy = isInProgress(doc)
 
             return(
-            <tr key={doc.id} className="align-top hover:bg-gray-50">
-              <td className="px-4 py-3">
+            <tr key={doc.id} className="flex flex-wrap items-center justify-between align-top hover:bg-gray-50 lg:table-row">
+              <td className="w-full px-4 pt-3 lg:w-auto lg:py-3">
                 <div className="max-w-xs">
-                  <p className="truncate font-medium text-gray-900" title={doc.filename}>
+                  <p className="font-medium wrap-anywhere text-gray-900" title={doc.filename}>
                     {doc.filename}
                   </p>
                   {doc.status === 'FAILED' && doc.errorMessage && (
@@ -44,10 +44,10 @@ export default function DocumentsTable({ documents, deletingIds, onDelete }: Doc
               <td className="px-4 py-3">
                 <StatusBadge status={doc.status} />
               </td>
-              <td className="px-4 py-3 text-right tabular-nums text-gray-700">
+              <td className="hidden px-4 py-3 text-right tabular-nums text-gray-700 lg:table-cell">
                 {doc.pageCount ?? '—'}
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-gray-500">
+              <td className="hidden whitespace-nowrap px-4 py-3 text-gray-500 lg:table-cell">
                 <time dateTime={doc.uploadedAt}>{formatDateTime(doc.uploadedAt)}</time>
               </td>
               <td className='px-4 py-2 text-right'>

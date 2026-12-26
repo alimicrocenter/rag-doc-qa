@@ -17,6 +17,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
     const [sessions, setSessions] = useState<ChatSessionResponse[] | null>(null)
     const [error, setError] = useState<string | null>(null) 
     const [retryKey, setRetryKey] = useState(0)
+    const [open, setOpen] = useState(false) // small screens only
 
     useEffect(() => {  
         const controller = new AbortController()
@@ -32,17 +33,23 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
     }, [reloadKey, retryKey])
 
     return (  
-        <nav aria-label="Chat history" className="flex w-56 shrink-0 flex-col">
-            <button  
-            type="button"
-            onClick={() => {  
-                if(!disabled) onNew() 
-            }}
-        aria-disabled={disabled}
-        className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-            >
-            New chat 
-            </button>
+        <nav aria-label="Chat history" className="flex shrink-0 flex-col lg:w-56">
+            <div className="flex gap-2">
+                <button type="button" onClick={() => {  
+                    if(disabled) return 
+                    onNew()
+                    setOpen(false)
+                }}
+                aria-disabled={disabled}
+                className="flex-1 cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                >
+                    New chat
+                </button>
+                <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 lg:hidden">
+                    Past chats
+                </button>
+            </div>
+            <div className={(open ? 'flex ' : 'hidden ') + 'max-h-60 min-h-0 flex-1 flex-col lg:flex lg:max-h-none'}>
 
             {sessions === null && !error && (  
                 <p role="status" className="mt-3 text-sm text-gray-500">Loading chats...</p>
@@ -65,7 +72,9 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
                             <button
                             type="button"
                             onClick={() => {  
-                                if(!disabled) onOpen(session.id)
+                                if(disabled) return 
+                                onOpen(session.id)
+                                setOpen(false)
                             }}
                         aria-disabled={disabled}
                         aria-current={active}
@@ -85,6 +94,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
                     )
                 })}
             </ul>
+            </div>
         </nav>
     )
 }

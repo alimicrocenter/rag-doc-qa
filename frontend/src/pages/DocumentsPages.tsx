@@ -92,7 +92,7 @@ export default function DocumentsPage() {
         </button>
       </div>
 
-      <UploadPanel onUploaded={reload} />
+      <UploadPanel onUploaded={reload} showDemo={documents?.length === 0} />
 
       {error && (
         <p role="alert" className="mt-6 rounded-md bg-red-50 p-3 text-sm text-red-700">

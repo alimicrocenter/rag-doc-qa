@@ -12,9 +12,9 @@ const links = [
 export default function Sidebar() {  
     const email = getEmail() ?? ''
     return (  
-        <aside className="flex w-60 shrink-0 flex-col border-r border-gray-200 bg-white">
-            <div className="px-5 py-5 text-lg font-semibold">RAG DOC Q&amp;A</div>
-            <nav aria-label="Main" className="flex flex-col gap-1 px-3">
+        <aside className="flex shrink-0 items-center border-b border-gray-200 bg-white lg:w-60 lg:flex-col lg:items-stretch lg:border-r lg:border-b-0">
+            <div className="hidden px-5 py-5 text-lg font-semibold lg:block">RAG DOC Q&amp;A</div>
+            <nav aria-label="Main" className="flex gap-1 p-2 lg:flex-col lg:px-3 lg:py-0">
                 {links.map((link) => (  
                     <NavLink 
                     key={link.to}
@@ -29,9 +29,9 @@ export default function Sidebar() {
                 ))}
             </nav>
 
-            <div className="mt-auto border-t border-gray-200 px-5 py-4 text-sm">
-                <p className="truncate text-gray-500" title={email}>{email}</p>
-                <button type="button" onClick={logout} className="mt-1 cursor-pointer font-medium text-gray-700 hover:text-gray-900">
+            <div className="ml-auto px-4 text-sm lg:mt-auto lg:ml-0 lg:border-t lg:border-gray-200 lg:px-5 lg:py-4">
+                <p className="hidden truncate text-gray-500 lg:block" title={email}>{email}</p>
+                <button type="button" onClick={logout} className="cursor-pointer font-medium text-gray-700 hover:text-gray-900 lg:mt-1">
                     Log out 
                 </button>
             </div>
