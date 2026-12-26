@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.contentstream.operator.Operator;
+import org.apache.pdfbox.cos.COSBase;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +24,17 @@ public class PdfTextExtractor {
     public List<String> extractPages(byte[] file) throws IOException {
 
         try (PDDocument pdf = Loader.loadPDF(file)){
-            PDFTextStripper stripper = new PDFTextStripper();
+            long end = System.currentTimeMillis() + 120_000;
+            PDFTextStripper stripper = new PDFTextStripper() {  
+                @Override 
+                protected void processOperator(Operator operator, List<COSBase> operands)
+                throws IOException {  
+                    if(System.currentTimeMillis() > end) {  
+                        throw new IllegalStateException("Reading this PDF takes too long");
+                    }
+                    super.processOperator(operator, operands);
+                };
+            };
             int pageCount = pdf.getNumberOfPages();
             // Check before reading any text: counting is instant, but reading 100,000 tiny pages takes hours
             // on the only processing thread. DocumentProcessor shows this message on the FAILED document.

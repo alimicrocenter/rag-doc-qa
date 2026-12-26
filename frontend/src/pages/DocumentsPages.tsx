@@ -31,7 +31,9 @@ export default function DocumentsPage() {
         }
       })
       .catch((err) => {
-        if (!controller.signal.aborted) setError(getErrorMessage(err))
+        if (controller.signal.aborted) return 
+        setError(getErrorMessage(err)) 
+        timer = window.setTimeout(load, 5000)
       })
   }
 

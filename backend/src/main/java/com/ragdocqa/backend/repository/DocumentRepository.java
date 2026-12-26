@@ -1,4 +1,5 @@
 package com.ragdocqa.backend.repository;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +18,7 @@ public interface DocumentRepository extends JpaRepository<Document, Long>{
 
     Optional<Document> findByIdAndUserId(Long id, Long userId);
 
-    List<Document> findByStatusIn(Collection<DocumentStatus> statuses);
+    List<Document> findByStatusInAndUploadedAtBefore(Collection<DocumentStatus> statuses, Instant time);
 
     
 }

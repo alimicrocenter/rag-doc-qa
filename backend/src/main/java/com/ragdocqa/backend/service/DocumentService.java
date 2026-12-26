@@ -3,15 +3,15 @@ package com.ragdocqa.backend.service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
-
+import java.util.concurrent.TimeUnit;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
@@ -104,9 +104,10 @@ public class DocumentService {
 
     }
 
-    @EventListener(ApplicationReadyEvent.class)
+   @Scheduled(initialDelay = 2, timeUnit = TimeUnit.MINUTES)
     public void failInterruptedDocuments() {
-        for (Document doc : documentRepository.findByStatusIn(IN_PROGRESS)) {
+        Instant start = Instant.now().minus(Duration.ofMinutes(2));
+        for (Document doc : documentRepository.findByStatusInAndUploadedAtBefore(IN_PROGRESS, start)) {
             vectorStore.delete(chunksOf(doc.getId())); // chunks saved before the stop, if any
             log.warn("Document {} was {} when the server stopped. Marking it FAILED", doc.getId(), doc.getStatus());
             doc.setStatus(DocumentStatus.FAILED);
