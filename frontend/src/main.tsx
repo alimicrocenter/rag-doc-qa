@@ -10,7 +10,7 @@ const root = createRoot(document.getElementById('root')!)
 
 root.render(  
   <p role="status" className='p-8 text-center text-gray-600 transition-opacity delay-1000 starting:opacity-0'>
-    The server is waking up. This can take up to 5 minutes... 
+    The server is waking up. This can take up to 2 minutes... 
   </p>,
 )
 await wakeServer()
