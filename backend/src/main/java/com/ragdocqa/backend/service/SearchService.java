@@ -1,6 +1,7 @@
 package com.ragdocqa.backend.service;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -18,6 +19,9 @@ public class SearchService {
     private final VectorStore vectorStore;
     private final DocumentRepository documentRepository;
     private final double defaultMinScore;
+
+    private static final int MAX_CHUNKS = 8;
+    private static final double COMPARE_MIN_SIZE = 0.4;
 
     public SearchService(VectorStore vectorStore, DocumentRepository documentRepository,
             @Value("${app.search.min-score}") double defaultMinScore) {
@@ -48,5 +52,17 @@ public class SearchService {
                 .build();
 
         return vectorStore.similaritySearch(request).stream().map(SearchResult::from).toList();
+    }
+
+    public List<SearchResult> searchEach(Long userId, String query, int topK, Set<Long> documentIds) {  
+
+        if(documentIds == null || documentIds.isEmpty()) {  
+            return search(userId, query, topK, null, null);
+        }
+        int perDocument = Math.min(topK, MAX_CHUNKS / documentIds.size());
+        Double minScore = documentIds.size() > 1 ? COMPARE_MIN_SIZE : null;
+        return documentIds.stream()
+        .flatMap(id -> search(userId, query, perDocument, minScore, id).stream())
+        .toList();
     }
 }

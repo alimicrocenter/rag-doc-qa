@@ -45,7 +45,7 @@ class ChatServiceTest {
 
     @Test
     void withoutChunksTheModelIsNotCalled() {
-        when(searchService.search(any(), any(), anyInt(), any(), any())).thenReturn(List.of());
+        when(searchService.searchEach(any(), any(), anyInt(), any())).thenReturn(List.of());
 
         ChatAnswer answer = chatService.ask(1L, "What is the capital of France?", null, null);
 
@@ -55,7 +55,7 @@ class ChatServiceTest {
 
     @Test
     void onlyCitedChunksBecomeSources() {
-        when(searchService.search(any(), any(), anyInt(), any(), any())).thenReturn(List.of(chunk(3), chunk(9)));
+        when(searchService.searchEach(any(), any(), anyInt(), any())).thenReturn(List.of(chunk(3), chunk(9)));
         ChatResponse reply = new ChatResponse(List.of(new Generation(new AssistantMessage("Every three months [2]."))));
         when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build()); // ChatClient needs them
         when(chatModel.call(any(Prompt.class))).thenReturn(reply);
@@ -71,7 +71,7 @@ class ChatServiceTest {
 
     @Test 
     void theStreamAlwaysStartsWithTheSession() {  
-         when(searchService.search(any(), any(), anyInt(), any(), any())).thenReturn(List.of()); 
+         when(searchService.searchEach(any(), any(), anyInt(), any())).thenReturn(List.of()); 
 
         var events = chatService.askStream(1L, "What is the captial of france", null, null).collectList().block(); 
 

@@ -28,8 +28,8 @@ function addSources(messages: ChatMessage[], sources: Source[]): ChatMessage[] {
 
 export default function ChatPage() {
  const [messages, setMessages] = useState<ChatMessage[]>([])
-  // null = search all documents, the same meaning the backend gives a missing documentId
-  const [documentId, setDocumentId] = useState<number | null>(null)
+  // empty = search all documents, the same meaning the backend gives a missing documentId
+  const [documentIds, setDocumentIds] = useState<number[]>([])
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [waiting, setWaiting] = useState(false)
   const [loadingChat, setLoadingChat] = useState(false)
@@ -46,7 +46,7 @@ export default function ChatPage() {
     setError(null)
     try{
       const reply = await streamQuestion(
-        {question, documentId, sessionId},
+        {question, documentIds, sessionId},
         {  
           signal: controller.signal, 
           onSession: setSessionId,
@@ -103,7 +103,7 @@ export default function ChatPage() {
           <h1 className="text-2xl font-semibold">Chat</h1>
           <p className="mt-1 text-sm text-gray-500">Answers come only from your documents.</p>
         </div>
-        <DocumentSelect value={documentId} onChange={setDocumentId} />
+        <DocumentSelect value={documentIds} onChange={setDocumentIds} />
       </div>
 
       <MessageList messages={messages} waiting={waiting} loading={loadingChat}></MessageList>

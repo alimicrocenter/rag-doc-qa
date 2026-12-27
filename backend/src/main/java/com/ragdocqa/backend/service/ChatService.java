@@ -83,13 +83,13 @@ public class ChatService {
         this.topK = topK;
     }
 
-    public ChatAnswer ask(Long userId, String question, Long documentId, Long sessionId) {
+    public ChatAnswer ask(Long userId, String question, Set<Long> documentIds, Long sessionId) {
         long start = System.nanoTime();
 
         // Read the history before saving the question, so the question is not in it twice.
         List<Message> pastMessages = toPromptMessages(history.recentMessages(userId, sessionId));
         String searchQuery = rewriter.rewrite(pastMessages, question);
-        List<SearchResult> chunks = searchService.search(userId, searchQuery, topK, null, documentId);
+        List<SearchResult> chunks = searchService.searchEach(userId, searchQuery, topK, documentIds);
         long retrievalMs = millisSince(start);
 
         Long sid = history.saveQuestion(userId, sessionId, question);
@@ -105,12 +105,12 @@ public class ChatService {
         return history.saveAnswer(toAnswer(sid, answer, chunks, response.getMetadata(), start, retrievalMs));
     }
 
-    public Flux<ServerSentEvent<Object>> askStream(Long userId, String question, Long documentId, Long sessionId) {
+    public Flux<ServerSentEvent<Object>> askStream(Long userId, String question, Set<Long> documentIds, Long sessionId) {
         long start = System.nanoTime();
 
         List<Message> pastMessages = toPromptMessages(history.recentMessages(userId, sessionId));
         String searchQuery = rewriter.rewrite(pastMessages, question);
-        List<SearchResult> chunks = searchService.search(userId, searchQuery, topK, null, documentId);
+        List<SearchResult> chunks = searchService.searchEach(userId, searchQuery, topK, documentIds);
         long retrievalMs = millisSince(start);
 
         Long sid = history.saveQuestion(userId, sessionId, question);

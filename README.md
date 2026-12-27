@@ -4,17 +4,18 @@ Upload a PDF, ask questions about it, and get answers that show the pages they c
 
 **[Open the live app](https://rag-doc-qa-navy.vercel.app)**, create an account with any email (nothing is sent to it) and click "Use the demo PDF". The free server sleeps when nobody uses it, so the first visit can take a minute or two. Please don't upload private documents.
 
-![Chat: an answer about the demo PDF, with its source opened](docs/chat.png)
+![Chat: an answer about two PDFs, with one source opened](docs/chat.png)
 
 ## Features
 
 - **Answers only from your documents.** If no passage is similar enough, the app says it doesn't know instead of letting the model guess.
 - **Sources.** The model must cite the passages it used. Click one to read it, with its page number.
+- **Comparing documents.** Choose up to 4 PDFs. Each one gets its own search, so a long PDF can't push the others out of the answer.
 - **A real chat.** Answers appear word by word, and old chats can be reopened. A follow-up like "How often?" is first rewritten into a complete question, so the search finds the right text.
 - **Private accounts.** Every passage is saved with its owner, and each search looks only at the user's own.
 - **Limits.** PDFs can have up to 20 MB and 300 pages. Scans without text don't work yet.
 
-![Documents page: a PDF that is ready for questions](docs/documents.png)
+![Documents page: two PDFs that are ready for questions](docs/documents.png)
 
 ## Architecture
 
@@ -40,7 +41,7 @@ flowchart TB
     end
     subgraph ask["Ask a question"]
         direction LR
-        question["Question"] --> search["Find the 4<br/>closest chunks"] --> model["Model answers<br/>from them"] --> answer["Answer<br/>+ sources"]
+        question["Question"] --> search["Find the<br/>closest chunks"] --> model["Model answers<br/>from them"] --> answer["Answer<br/>+ sources"]
     end
     upload --> db[("PostgreSQL<br/>+ pgvector")] --> ask
 ```
@@ -102,6 +103,6 @@ cd backend
 ./mvnw test
 ```
 
-Unit tests (JUnit, Mockito) cover login, documents, chat and the splitting into chunks. One integration test starts a real PostgreSQL in Docker and checks that a user can't find another user's document. Without Docker, it is skipped.
+Unit tests (JUnit, Mockito) cover login, documents, search, chat and the splitting into chunks. One integration test starts a real PostgreSQL in Docker and checks that a user can't find another user's document. Without Docker, it is skipped.
 
 The prompt was tested on the local model with [12 tricky cases](backend/eval/tricky-questions.json), for example an answer that isn't in the PDF, an Arabic question, or a request to ignore the rules. [See the answers](backend/eval/results/20261210-2017-refined.md).

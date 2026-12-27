@@ -24,7 +24,7 @@ export type ChatMessage = {
 
 export type ChatRequest = {  
     question: string
-    documentId: number | null
+    documentIds: number[]
     sessionId: number | null
 }
 
