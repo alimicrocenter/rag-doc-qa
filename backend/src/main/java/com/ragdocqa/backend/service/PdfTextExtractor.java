@@ -25,7 +25,7 @@ public class PdfTextExtractor {
 
         try (PDDocument pdf = Loader.loadPDF(file)){
             long end = System.currentTimeMillis() + 120_000;
-            PDFTextStripper stripper = new PDFTextStripper() {  
+            PDFTextStripper stripper = new ArabicTextStripper() {  
                 @Override 
                 protected void processOperator(Operator operator, List<COSBase> operands)
                 throws IOException {  

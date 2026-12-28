@@ -83,7 +83,7 @@ export default function ChatHistory({activeId, reloadKey, disabled, onOpen, onNe
                   (active ? 'bg-teal-50 text-teal-700' : 'text-gray-700 hover:bg-gray-100')
                 }
                 >
-                <span className="block truncate" title={session.title}>
+                <span dir="auto" className="block truncate" title={session.title}>
                     {session.title}
                 </span>
                 <time dateTime={session.updatedAt} className="block text-xs text-gray-600">

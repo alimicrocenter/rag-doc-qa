@@ -11,6 +11,7 @@ Upload a PDF, ask questions about it, and get answers that show the pages they c
 - **Answers only from your documents.** If no passage is similar enough, the app says it doesn't know instead of letting the model guess.
 - **Sources.** The model must cite the passages it used. Click one to read it, with its page number.
 - **Comparing documents.** Choose up to 4 PDFs. Each one gets its own search, so a long PDF can't push the others out of the answer.
+- **Arabic PDFs.** A PDF stores an Arabic line in pieces, so numbers easily end up in the wrong place. The app first sorts the letters by their position on the page. Ask in Arabic or English.
 - **A real chat.** Answers appear word by word, and old chats can be reopened. A follow-up like "How often?" is first rewritten into a complete question, so the search finds the right text.
 - **Private accounts.** Every passage is saved with its owner, and each search looks only at the user's own.
 - **Limits.** PDFs can have up to 20 MB and 300 pages. Scans without text don't work yet.

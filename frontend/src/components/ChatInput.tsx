@@ -21,7 +21,7 @@ export default function ChatInput({ onSend, waiting }: ChatInputProps) {
         }}
         className="mt-4 flex items-end gap-2"
         >
-            <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => {  
+            <textarea dir='auto' value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => {  
                 if(e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {  
                     e.preventDefault()
                     e.currentTarget.form?.requestSubmit()

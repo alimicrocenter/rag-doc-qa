@@ -21,7 +21,7 @@ export default function SourceList({sources}: {sources?: Source[] }) {
                     <summary className="cursor-pointer py-1 hover:text-gray-900">
                         [{source.number}] {source.filename} · page {source.page}
                     </summary>
-                    <blockquote className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg border border-gray-200 p-3 text-gray-700">
+                    <blockquote dir='auto' className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-lg border border-gray-200 p-3 text-gray-700">
                         {source.text}
                     </blockquote>
                 </details>

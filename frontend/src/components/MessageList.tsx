@@ -37,7 +37,7 @@ export default function MessageList({ messages,waiting, loading }: MessageListPr
 
         message.role === 'USER' ? (  
           <p
-          key={i}
+          key={i} dir='auto'
           className=
             'ml-auto w-fit max-w-[75%] whitespace-pre-wrap wrap-break-word rounded-2xl bg-teal-600 px-4 py-2 text-sm text-white'             
         >
@@ -45,7 +45,7 @@ export default function MessageList({ messages,waiting, loading }: MessageListPr
         </p>
                ) : (
           <div key={i}>
-            <div className="prose prose-sm w-fit max-w-[75%] overflow-x-auto wrap-break-word rounded-2xl bg-gray-100 px-4 py-2 marker:text-gray-500">
+            <div dir='auto' className="prose prose-sm w-fit max-w-[75%] overflow-x-auto wrap-break-word rounded-2xl bg-gray-100 px-4 py-2 marker:text-gray-500">
               <MarkdownAnswer text={message.content} />
             </div>
             <SourceList sources={message.sources} />
