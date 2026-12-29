@@ -1,7 +1,7 @@
 package com.ragdocqa.backend.service;
 
-import java.util.List;
-import java.util.Set;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -17,15 +17,17 @@ import com.ragdocqa.backend.repository.DocumentRepository;
 public class SearchService {
 
     private final VectorStore vectorStore;
+    private final KeywordSearch keywordSearch;
     private final DocumentRepository documentRepository;
     private final double defaultMinScore;
 
     private static final int MAX_CHUNKS = 8;
     private static final double COMPARE_MIN_SIZE = 0.4;
 
-    public SearchService(VectorStore vectorStore, DocumentRepository documentRepository,
+    public SearchService(VectorStore vectorStore, KeywordSearch keywordSearch,DocumentRepository documentRepository,
             @Value("${app.search.min-score}") double defaultMinScore) {
         this.vectorStore = vectorStore;
+        this.keywordSearch = keywordSearch;
         this.documentRepository = documentRepository;
         this.defaultMinScore = defaultMinScore;
     }
@@ -51,7 +53,21 @@ public class SearchService {
                 .filterExpression(filter.build())
                 .build();
 
-        return vectorStore.similaritySearch(request).stream().map(SearchResult::from).toList();
+       List<SearchResult> similar = vectorStore.similaritySearch(request).stream().map(SearchResult::from).toList();
+       List<SearchResult> exact = keywordSearch.search(userId, query, topK, documentId);
+       return takeTurns(similar, exact, topK);
+    }
+
+    private static List<SearchResult> takeTurns(List<SearchRequest> similar, List<SearchResult> exact, int topK) {  
+        Map<String, SearchResult> chunks = new LinkedHashMap<>();
+         for (int i = 0; i < topK; i++) {
++            for (List<SearchResult> list : List.of(similar, exact)) {
++                if (i < list.size()) {
++                    chunks.putIfAbsent(list.get(i).chunkId(), list.get(i));
++                }
++            }
++        }
++        return chunks.values().stream().limit(topK).toList();
     }
 
     public List<SearchResult> searchEach(Long userId, String query, int topK, Set<Long> documentIds) {  
