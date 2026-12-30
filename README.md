@@ -8,7 +8,7 @@ Upload a PDF, ask questions about it, and get answers that show the pages they c
 
 ## Features
 
-- **Answers only from your documents.** the search finds nothing, the app says it doesn't know instead of letting the model guess.
+- **Answers only from your documents.** If the search finds nothing, the app says it doesn't know instead of letting the model guess.
 - **Sources.** The model must cite the passages it used. Click one to read it, with its page number.
 - **Hybrid search.** Vectors find passages with a similar meaning. A code or a name has hardly any meaning, so PostgreSQL's full-text search also looks for the rare words of a question, such as the error code "E07".
 - **Comparing documents.** Choose up to 4 PDFs. Each one gets its own search, so a long PDF can't push the others out of the answer.
@@ -107,4 +107,4 @@ cd backend
 
 Unit tests (JUnit, Mockito) cover login, documents, search, chat and the splitting into chunks. One integration test starts a real PostgreSQL in Docker and checks that a user can't find another user's document. Without Docker, it is skipped.
 
-The prompt was tested on the local model with [12 tricky cases](backend/eval/tricky-questions.json), for example an answer that isn't in the PDF, an Arabic question, or a request to ignore the rules. [See the answers](	the name of your new result file).
+The prompt was tested on the local model with [12 tricky cases](backend/eval/results/<your new file>.md), for example an answer that isn't in the PDF, an Arabic question, or a request to ignore the rules. [See the answers](	the name of your new result file).

@@ -15,8 +15,8 @@ public class KeywordSearch {
     hits AS (  
     SELECT id, content, metadata, count(*) OVER (PARTITION by word) AS found_in
     FROM question JOIN vector_store ON words @@ word
-    WHERE (metadata->>'userId')::bigint = userId
-    AND (:documentID::bigint IS NULL OR (metadata->>'documentId')::bigint = :documentId)
+    WHERE (metadata->>'userId')::bigint = :userId
+    AND (:documentId::bigint IS NULL OR (metadata->>'documentId')::bigint = :documentId)
     )
      SELECT id AS chunk_id, content AS text, NULL::float8 AS score,
                    (metadata->>'documentId')::bigint AS document_id,
