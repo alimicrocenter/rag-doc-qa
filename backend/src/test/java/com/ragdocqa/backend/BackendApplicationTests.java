@@ -70,6 +70,9 @@ class BackendApplicationTests {
         ali.get().uri("/api/search?q=boiler").exchange()
                 .expectBody().jsonPath("$[0].filename").isEqualTo("1-brewmaster-manual.pdf");
         sara.get().uri("/api/search?q=boiler").exchange().expectBody().jsonPath("$").isEmpty();
+        when(embeddingModel.embed("E07")).thenReturn(new float[1024]);
+        ali.get().uri("/api/search?q=07").exchange().expectBody().jsonPath("$[0].page").isEqualTo(11);
+        sara.get().uri("/api/search?q=E07").exchange().expectBody().jsonPath("$").isEmpty();
         sara.get().uri("/api/documents").exchange().expectBody().jsonPath("$").isEmpty(); // Sara's list
         sara.get().uri("/api/documents/1").exchange().expectStatus().isNotFound();
         api.get().uri("/api/documents/1").exchange().expectStatus().isUnauthorized(); // no token

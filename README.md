@@ -8,8 +8,9 @@ Upload a PDF, ask questions about it, and get answers that show the pages they c
 
 ## Features
 
-- **Answers only from your documents.** If no passage is similar enough, the app says it doesn't know instead of letting the model guess.
+- **Answers only from your documents.** the search finds nothing, the app says it doesn't know instead of letting the model guess.
 - **Sources.** The model must cite the passages it used. Click one to read it, with its page number.
+- **Hybrid search.** Vectors find passages with a similar meaning. A code or a name has hardly any meaning, so PostgreSQL's full-text search also looks for the rare words of a question, such as the error code "E07".
 - **Comparing documents.** Choose up to 4 PDFs. Each one gets its own search, so a long PDF can't push the others out of the answer.
 - **Arabic PDFs.** A PDF stores an Arabic line in pieces, so numbers easily end up in the wrong place. The app first sorts the letters by their position on the page. Ask in Arabic or English.
 - **A real chat.** Answers appear word by word, and old chats can be reopened. A follow-up like "How often?" is first rewritten into a complete question, so the search finds the right text.
@@ -42,7 +43,7 @@ flowchart TB
     end
     subgraph ask["Ask a question"]
         direction LR
-        question["Question"] --> search["Find the<br/>closest chunks"] --> model["Model answers<br/>from them"] --> answer["Answer<br/>+ sources"]
+        question["Question"] --> search["Find chunks by<br/>meaning and word"] --> model["Model answers<br/>from them"] --> answer["Answer<br/>+ sources"]
     end
     upload --> db[("PostgreSQL<br/>+ pgvector")] --> ask
 ```
@@ -52,7 +53,7 @@ flowchart TB
 | Technology | Why |
 |---|---|
 | Java 21, Spring Boot 4, Spring AI 2 | Spring AI has one interface for many AI providers. Using Cloudflare instead of Ollama for the live app took a few settings, one dependency and one small class. |
-| PostgreSQL + pgvector | Users, chats and vectors are in one database, so a document and its vectors are deleted together. A separate vector database isn't needed. |
+| PostgreSQL + pgvector | Users, chats and vectors are in one database, so a document and its vectors are deleted together. It also has a full-text search, so the app needs no separate vector database or search engine. |
 | bge-m3 (makes the vectors) | It knows many languages: an Arabic question finds the right page of an English PDF. Ollama and Cloudflare both offer it. |
 | Ollama and Cloudflare Workers AI | Ollama is free and runs on your own computer. The live app needs a model that is always online, and Cloudflare has a free daily amount. |
 | Supabase | Render's free server loses its files at every restart, so Supabase keeps the database and the PDFs. |
@@ -106,4 +107,4 @@ cd backend
 
 Unit tests (JUnit, Mockito) cover login, documents, search, chat and the splitting into chunks. One integration test starts a real PostgreSQL in Docker and checks that a user can't find another user's document. Without Docker, it is skipped.
 
-The prompt was tested on the local model with [12 tricky cases](backend/eval/tricky-questions.json), for example an answer that isn't in the PDF, an Arabic question, or a request to ignore the rules. [See the answers](backend/eval/results/20261210-2017-refined.md).
+The prompt was tested on the local model with [12 tricky cases](backend/eval/tricky-questions.json), for example an answer that isn't in the PDF, an Arabic question, or a request to ignore the rules. [See the answers](	the name of your new result file).

@@ -5,6 +5,8 @@
 param(
     [string]$Label = "run",
     [string]$Only = "",
+    [Parameter(Mandatory)][string]$Email,
+    [Parameter(Mandatory)][string]$Password,
     [string]$BaseUrl = "http://localhost:8080"
 )
 
@@ -14,7 +16,7 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 # Windows PowerShell 5.1 reads JSON responses with the wrong encoding (Arabic breaks),
 # so send and read the raw UTF-8 bytes ourselves.
 function Invoke-Api([string]$Method, [string]$Path, $Body) {
-    $request = @{ Uri = "$BaseUrl$Path"; Method = $Method; UseBasicParsing = $true }
+    $request = @{ Uri = "$BaseUrl$Path"; Method = $Method; Headers = $headers; UseBasicParsing = $true }
     if ($null -ne $Body) {
         $request.ContentType = "application/json; charset=utf-8"
         $request.Body = $utf8.GetBytes(($Body | ConvertTo-Json -Compress))
@@ -23,7 +25,8 @@ function Invoke-Api([string]$Method, [string]$Path, $Body) {
     $result = ConvertFrom-Json $utf8.GetString($response.RawContentStream.ToArray())
     return $result
 }
-
+$login = Invoke-Api "POST" "/api/auth/login" @{ email = $Email; password = $Password }
+$headers = @{ Authorization = "Bearer $($login.token)" }
 $tests = Get-Content (Join-Path $PSScriptRoot "tricky-questions.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 
 # filename -> id of its newest READY copy
@@ -54,7 +57,7 @@ foreach ($test in $tests) {
         $lines.Add("")
         $lines.Add("- **Q:** $question")
         try {
-            $answer = Invoke-Api "POST" "/api/chat" @{ question = $question; documentId = $documentId; sessionId = $sessionId }
+            $answer = Invoke-Api "POST" "/api/chat" @{ question = $question; documentIds = @($documentId); sessionId = $sessionId }
             $sessionId = $answer.sessionId
             $cited = (@($answer.sources) | ForEach-Object { "[$($_.number)] p$($_.page)" }) -join ", "
             if (-not $cited) { $cited = "none" }

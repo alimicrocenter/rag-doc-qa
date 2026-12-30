@@ -8,8 +8,8 @@
   {
     "name": "2. Error code",
     "file": "1-brewmaster-manual.pdf",
-    "questions": ["What does error E07 mean?"],
-    "expect": "The water tank is missing (page 11). Vector search is weak at exact codes like E07"
+    "questions": ["What does E07 mean?"],
+    "expect": "The water tank is missing (page 11). Vector search alone finds nothing here"
   },
   {
     "name": "3. Not in the document",

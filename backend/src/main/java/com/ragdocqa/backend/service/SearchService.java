@@ -2,6 +2,8 @@ package com.ragdocqa.backend.service;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+ import java.util.List;
+ import java.util.Set;
 
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -58,17 +60,16 @@ public class SearchService {
        return takeTurns(similar, exact, topK);
     }
 
-    private static List<SearchResult> takeTurns(List<SearchRequest> similar, List<SearchResult> exact, int topK) {  
-        Map<String, SearchResult> chunks = new LinkedHashMap<>();
-         for (int i = 0; i < topK; i++) {
-+            for (List<SearchResult> list : List.of(similar, exact)) {
-+                if (i < list.size()) {
-+                    chunks.putIfAbsent(list.get(i).chunkId(), list.get(i));
-+                }
-+            }
-+        }
-+        return chunks.values().stream().limit(topK).toList();
-    }
+    private static List<SearchResult> takeTurns(List<SearchResult> similar, List<SearchResult> exact, int topK) {
+        Map<String, SearchResult> chunks = new LinkedHashMap<>(); // by id: a chunk in both lists comes only once
+        for (int i = 0; i < topK; i++) {
+            for (List<SearchResult> list : List.of(similar, exact)) {
+                if (i < list.size()) {
+                    chunks.putIfAbsent(list.get(i).chunkId(), list.get(i));                }
+            }
+        }
+        return chunks.values().stream().limit(topK).toList();
+     }
 
     public List<SearchResult> searchEach(Long userId, String query, int topK, Set<Long> documentIds) {  
 
